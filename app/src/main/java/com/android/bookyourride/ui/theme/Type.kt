@@ -1,6 +1,5 @@
 package com.android.bookyourride.ui.theme
 
-import android.R.attr.fontFamily
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -10,27 +9,30 @@ import androidx.compose.ui.unit.sp
 import com.android.bookyourride.R
 
 val pretendard = FontFamily(
+    Font(R.font.pretendard_regular_subset, FontWeight.Normal),
+    Font(R.font.pretendard_medium_subset, FontWeight.Medium),
+    Font(R.font.pretendard_semibold_subset, FontWeight.SemiBold),
     Font(R.font.pretendard_bold_subset, FontWeight.Bold)
 )
 
 // Set of Material typography styles to start with
 val Typography = Typography(
     bodyLarge = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = pretendard,
         fontWeight = FontWeight.Normal,
         fontSize = 16.sp,
         lineHeight = 24.sp,
         letterSpacing = 0.5.sp
     ) ,
     titleLarge = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = pretendard,
         fontWeight = FontWeight.Normal,
         fontSize = 22.sp,
         lineHeight = 28.sp,
         letterSpacing = 0.sp
     ),
     labelSmall = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = pretendard,
         fontWeight = FontWeight.Medium,
         fontSize = 11.sp,
         lineHeight = 16.sp,
