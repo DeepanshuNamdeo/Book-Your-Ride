@@ -1,6 +1,9 @@
 package com.android.bookyourride.ui.home
 
+import android.Manifest
 import android.util.Log
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -26,7 +29,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -42,9 +48,11 @@ import androidx.navigation.NavController
 import com.android.bookyourride.R
 import com.android.bookyourride.ui.theme.BookYourRideTheme
 import com.android.bookyourride.ui.theme.pretendard
+import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
 import com.google.maps.android.compose.GoogleMap
+import com.google.maps.android.compose.MapProperties
 import com.google.maps.android.compose.MapUiSettings
 import com.google.maps.android.compose.rememberCameraPositionState
 
@@ -55,6 +63,17 @@ fun HomeScreen(
     viewModel: HomeViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
+
+    val locationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+        onResult = { isGranted ->
+            viewModel.onPermissionResult(isGranted)
+        }
+    )
+
+    LaunchedEffect(Unit) {
+        locationPermissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
+    }
 
     LaunchedEffect(Unit) {
         viewModel.navigationEvent.collect { event ->
@@ -84,6 +103,22 @@ fun HomeScreenContent(
     onCameraIdle: (LatLng) -> Unit
 ) {
     val mapUiSettings = remember { MapUiSettings(zoomControlsEnabled = false) }
+    val mapProperties = MapProperties(isMyLocationEnabled = uiState.isMyLocationEnabled)
+    val cameraPositionState = rememberCameraPositionState {
+        position = CameraPosition.fromLatLngZoom(uiState.currentLatLng, 15f)
+    }
+
+    var initialAnimationDone by rememberSaveable { mutableStateOf(false) }
+
+    LaunchedEffect(uiState.startPosition, initialAnimationDone) {
+        if (uiState.startPosition != null && !initialAnimationDone) {
+            cameraPositionState.animate(
+                update = CameraUpdateFactory.newLatLngZoom(uiState.startPosition, 15f),
+                durationMs = 1000
+            )
+            initialAnimationDone = true
+        }
+    }
 
     Scaffold(
         topBar = {
@@ -121,10 +156,6 @@ fun HomeScreenContent(
                 .padding(paddingValues)
         ) {
             Box(modifier = Modifier.weight(1f)) {
-                val cameraPositionState = rememberCameraPositionState {
-                    position = CameraPosition.fromLatLngZoom(uiState.currentLatLng, 15f)
-                }
-
                 LaunchedEffect(cameraPositionState.isMoving) {
                     if (!cameraPositionState.isMoving) {
                         onCameraIdle(cameraPositionState.position.target)
@@ -134,7 +165,8 @@ fun HomeScreenContent(
                 GoogleMap(
                     modifier = Modifier.fillMaxSize(),
                     cameraPositionState = cameraPositionState,
-                    uiSettings = mapUiSettings
+                    uiSettings = mapUiSettings,
+                    properties = mapProperties
                 )
 
                 Image(
@@ -157,11 +189,17 @@ fun HomeScreenContent(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(0.67f)) {
-                        LocationLabel(label = "A", text = uiState.locationA?.displayName ?: "Starting Point") {
+                        LocationLabel(
+                            label = "A",
+                            text = uiState.locationA?.latLng?.let { "%.3f, %.3f".format(it.latitude, it.longitude) } ?: "Starting Point"
+                        ) {
                             onLabelClicked(LabelType.A)
                         }
                         Spacer(modifier = Modifier.height(8.dp))
-                        LocationLabel(label = "B", text = uiState.locationB?.displayName ?: "Destination") {
+                        LocationLabel(
+                            label = "B",
+                            text = uiState.locationB?.latLng?.let { "%.3f, %.3f".format(it.latitude, it.longitude) } ?: "Destination"
+                        ) {
                             onLabelClicked(LabelType.B)
                         }
                     }

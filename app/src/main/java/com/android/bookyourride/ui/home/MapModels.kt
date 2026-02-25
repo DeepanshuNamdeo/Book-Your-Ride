@@ -37,9 +37,11 @@ data class MapUiState(
     val locationA: LocationData? = null,
     val locationB: LocationData? = null,
     val currentLatLng: LatLng = LatLng(1.35, 103.87), // Default to Singapore
+    val startPosition: LatLng? = null,
     val aqi: Int? = null,
     val isLoading: Boolean = false,
-    val error: String? = null
+    val error: String? = null,
+    val isMyLocationEnabled: Boolean = false
 )
 
 /**

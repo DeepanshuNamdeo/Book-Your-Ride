@@ -65,6 +65,7 @@ dependencies {
 
     // Maps Compose
     implementation(libs.maps.compose)
+    implementation(libs.play.services.location)
 
     // Coroutines
     implementation(libs.kotlinx.coroutines.android)
