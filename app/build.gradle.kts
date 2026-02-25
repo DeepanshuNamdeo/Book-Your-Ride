@@ -7,9 +7,7 @@ plugins {
 
 android {
     namespace = "com.android.bookyourride"
-    compileSdk {
-        version = release(36)
-    }
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.android.bookyourride"

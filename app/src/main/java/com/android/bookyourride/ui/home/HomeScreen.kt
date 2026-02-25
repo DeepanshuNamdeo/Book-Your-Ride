@@ -110,7 +110,7 @@ fun HomeScreenContent(
 
     var initialAnimationDone by rememberSaveable { mutableStateOf(false) }
 
-    LaunchedEffect(uiState.startPosition, initialAnimationDone) {
+    LaunchedEffect(uiState.startPosition) {
         if (uiState.startPosition != null && !initialAnimationDone) {
             cameraPositionState.animate(
                 update = CameraUpdateFactory.newLatLngZoom(uiState.startPosition, 15f),

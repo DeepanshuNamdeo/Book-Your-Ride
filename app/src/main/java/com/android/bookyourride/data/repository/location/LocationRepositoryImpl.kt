@@ -1,4 +1,4 @@
-package com.android.bookyourride.data.location
+package com.android.bookyourride.data.repository.location
 
 import android.annotation.SuppressLint
 import android.content.Context
@@ -15,12 +15,12 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import javax.inject.Inject
 
-class LocationRepository @Inject constructor(
+class LocationRepositoryImpl @Inject constructor(
     @ApplicationContext private val context: Context
-) {
+) : LocationRepository {
 
     @SuppressLint("MissingPermission")
-    fun getCurrentLocation(): Flow<LatLng?> {
+    override fun getCurrentLocation(): Flow<LatLng?> {
         return callbackFlow {
             val fusedLocationClient = LocationServices.getFusedLocationProviderClient(context)
 

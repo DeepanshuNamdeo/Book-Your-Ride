@@ -1,6 +1,5 @@
-package com.android.bookyourride.data.repository
+package com.android.bookyourride.data.repository.booking
 
-import com.android.bookyourride.data.models.AqiResponse
 import com.android.bookyourride.data.models.Booking
 import com.android.bookyourride.data.models.LocationData
 
@@ -17,15 +16,6 @@ interface BookingRepository {
      * @return A [Result] containing the [Booking] on success, or an exception on failure.
      */
     suspend fun book(pointA: LocationData, pointB: LocationData): Result<Booking>
-
-    /**
-     * Fetches the Air Quality Index (AQI) for a given latitude and longitude.
-     *
-     * @param lat The latitude.
-     * @param lng The longitude.
-     * @return A [Result] containing the [AqiResponse] on success, or an exception on failure.
-     */
-    suspend fun getAqi(lat: Double, lng: Double): Result<AqiResponse>
 
     /**
      * Retrieves a booking by its unique ID.

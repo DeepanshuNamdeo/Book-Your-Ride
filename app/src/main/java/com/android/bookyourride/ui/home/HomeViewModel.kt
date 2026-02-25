@@ -2,7 +2,8 @@ package com.android.bookyourride.ui.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.android.bookyourride.data.location.LocationRepository
+import com.android.bookyourride.data.repository.location.LocationRepository
+import com.android.bookyourride.data.repository.weather.WeatherRepository
 import com.google.android.gms.maps.model.LatLng
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -13,6 +14,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
@@ -23,7 +25,8 @@ import kotlin.math.round
 
 @HiltViewModel
 class HomeViewModel @Inject constructor(
-    private val locationRepository: LocationRepository
+    private val locationRepository: LocationRepository,
+    private val weatherRepository: WeatherRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(MapUiState())
@@ -33,10 +36,11 @@ class HomeViewModel @Inject constructor(
     val navigationEvent: SharedFlow<NavigationEvent> = _navigationEvent.asSharedFlow()
 
     // Debounced flow for camera position
-    private val cameraPositionFlow = MutableSharedFlow<LatLng>(replay = 1)
+    private val cameraPositionFlow = MutableStateFlow<LatLng?>(null)
 
     init {
         cameraPositionFlow
+            .filterNotNull()
             .debounce(500)
             .distinctUntilChanged { old, new ->
                 // Round to 3 decimal places for comparison
@@ -45,7 +49,8 @@ class HomeViewModel @Inject constructor(
             }
             .onEach { latLng ->
                 _uiState.update { it.copy(currentLatLng = latLng) }
-                // In a real app, you would fetch AQI or other data here
+                val aqi = weatherRepository.getAqi(latLng.latitude, latLng.longitude)
+                _uiState.update { it.copy(aqi = aqi) }
             }
             .launchIn(viewModelScope)
     }
@@ -72,35 +77,37 @@ class HomeViewModel @Inject constructor(
     }
 
     fun onCameraIdle(latLng: LatLng) {
-        viewModelScope.launch {
-            cameraPositionFlow.emit(latLng)
-        }
+        cameraPositionFlow.update { latLng }
     }
 
     fun onButtonClicked() {
         if (_uiState.value.isLoading) return // Prevent spam
 
-        when (_uiState.value.stage) {
-            SelectionStage.SelectingA -> {
-                val location = LocationData(
-                    latLng = _uiState.value.currentLatLng,
-                    displayName = "Point A"
-                )
-                _uiState.update { it.copy(stage = SelectionStage.SelectingB, locationA = location) }
-            }
-            SelectionStage.SelectingB -> {
-                val location = LocationData(
-                    latLng = _uiState.value.currentLatLng,
-                    displayName = "Point B"
-                )
-                _uiState.update { it.copy(stage = SelectionStage.ReadyToBook, locationB = location) }
-            }
-            SelectionStage.ReadyToBook -> {
-                // Simulate booking
-                viewModelScope.launch {
-                    _uiState.update { it.copy(isLoading = true) }
-                    kotlinx.coroutines.delay(1000) // Simulate network call
-                    _uiState.update { it.copy(isLoading = false, stage = SelectionStage.SelectingA, locationA = null, locationB = null) }
+        _uiState.value.currentLatLng.let { currentLatLng ->
+            when (_uiState.value.stage) {
+                SelectionStage.SelectingA -> {
+                    val location = LocationData(
+                        latLng = currentLatLng,
+                        displayName = "Point A"
+                    )
+                    _uiState.update { it.copy(stage = SelectionStage.SelectingB, locationA = location) }
+                }
+
+                SelectionStage.SelectingB -> {
+                    val location = LocationData(
+                        latLng = currentLatLng,
+                        displayName = "Point B"
+                    )
+                    _uiState.update { it.copy(stage = SelectionStage.ReadyToBook, locationB = location) }
+                }
+
+                SelectionStage.ReadyToBook -> {
+                    // Simulate booking
+                    viewModelScope.launch {
+                        _uiState.update { it.copy(isLoading = true) }
+                        kotlinx.coroutines.delay(1000) // Simulate network call
+                        _uiState.update { it.copy(isLoading = false, stage = SelectionStage.SelectingA, locationA = null, locationB = null) }
+                    }
                 }
             }
         }

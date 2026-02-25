@@ -1,6 +1,5 @@
 package com.android.bookyourride.di.network
 
-import com.android.bookyourride.data.models.AqiResponse
 import com.android.bookyourride.data.models.BookingResponse
 import com.google.gson.Gson
 import okhttp3.Interceptor
@@ -30,7 +29,6 @@ class MockInterceptor : Interceptor {
 
         return when {
             path.endsWith("/book") && request.method == "POST" -> handleBookingRequest(request)
-            path.endsWith("/aqi") && request.method == "GET" -> handleAqiRequest(request)
             else -> chain.proceed(request) // Allow other requests to proceed (if any)
         }
     }
@@ -50,28 +48,6 @@ class MockInterceptor : Interceptor {
         )
 
         val responseJson = gson.toJson(response)
-        return Response.Builder()
-            .code(200)
-            .message("OK")
-            .protocol(Protocol.HTTP_1_1)
-            .request(request)
-            .body(responseJson.toResponseBody("application/json".toMediaType()))
-            .build()
-    }
-
-    /**
-     * Handles the mock response for a GET /aqi request.
-     *
-     * It generates a mock AQI value based on the latitude.
-     */
-    private fun handleAqiRequest(request: Request): Response {
-        val lat = request.url.queryParameter("lat")?.toDoubleOrNull() ?: 0.0
-
-        val aqi = (lat.toInt() % 100) + 20
-
-        val response = AqiResponse(aqi)
-        val responseJson = gson.toJson(response)
-
         return Response.Builder()
             .code(200)
             .message("OK")

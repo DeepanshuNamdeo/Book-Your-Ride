@@ -52,12 +52,3 @@ data class Booking(
     val pointB: LocationData,
     val price: Double
 )
-
-/**
- * Data class for the Air Quality Index (AQI) response.
- *
- * @param aqi The numerical AQI value.
- */
-data class AqiResponse(
-    val aqi: Int,
-)
