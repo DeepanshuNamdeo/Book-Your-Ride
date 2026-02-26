@@ -3,6 +3,8 @@ package com.android.bookyourride.data.repository.location
 import android.annotation.SuppressLint
 import android.content.Context
 import android.os.Looper
+import android.util.Log
+import com.android.bookyourride.data.remote.geocoding.GeocodingApiService
 import com.google.android.gms.location.LocationCallback
 import com.google.android.gms.location.LocationRequest
 import com.google.android.gms.location.LocationResult
@@ -16,7 +18,8 @@ import kotlinx.coroutines.flow.callbackFlow
 import javax.inject.Inject
 
 class LocationRepositoryImpl @Inject constructor(
-    @ApplicationContext private val context: Context
+    @ApplicationContext private val context: Context,
+    private val geocodingApiService: GeocodingApiService
 ) : LocationRepository {
 
     @SuppressLint("MissingPermission")
@@ -44,6 +47,22 @@ class LocationRepositoryImpl @Inject constructor(
             awaitClose {
                 fusedLocationClient.removeLocationUpdates(locationCallback)
             }
+        }
+    }
+
+    override suspend fun reverseGeocode(latLng: LatLng): String? {
+        return try {
+            val response = geocodingApiService.reverseGeocode(latLng.latitude, latLng.longitude)
+            val administrative = response.localityInfo?.administrative
+            if (administrative != null && administrative.size >= 2) {
+                administrative.sortedByDescending { it.order }
+                    .take(2).joinToString(", ") { it.name }
+            } else {
+                administrative?.firstOrNull()?.name
+            }
+        } catch (e: Exception) {
+            Log.e("GeocodingApiError", "Error fetching reverse geocode", e)
+            null
         }
     }
 }

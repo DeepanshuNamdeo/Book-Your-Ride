@@ -191,14 +191,14 @@ fun HomeScreenContent(
                     Column(modifier = Modifier.weight(0.67f)) {
                         LocationLabel(
                             label = "A",
-                            text = uiState.locationA?.latLng?.let { "%.3f, %.3f".format(it.latitude, it.longitude) } ?: "Starting Point"
+                            text = uiState.locationA?.displayName ?: "Starting Point"
                         ) {
                             onLabelClicked(LabelType.A)
                         }
                         Spacer(modifier = Modifier.height(8.dp))
                         LocationLabel(
                             label = "B",
-                            text = uiState.locationB?.latLng?.let { "%.3f, %.3f".format(it.latitude, it.longitude) } ?: "Destination"
+                            text = uiState.locationB?.displayName ?: "Destination"
                         ) {
                             onLabelClicked(LabelType.B)
                         }
@@ -210,13 +210,13 @@ fun HomeScreenContent(
                         onClick = { onButtonClicked() },
                         modifier = Modifier
                             .width(96.dp)
-                            .height(112.dp), // Match the height of two labels + spacer
+                            .height(136.dp), // Match the height of two labels + spacer
                         enabled = !uiState.isLoading,
                         shape = RoundedCornerShape(8.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFFC400))
                     ) {
                         if (uiState.isLoading) {
-                            CircularProgressIndicator(color = Color.White)
+                            CircularProgressIndicator(color = Color.Black)
                         } else {
                             Text(
                                 text = when (uiState.stage) {
@@ -244,11 +244,11 @@ private fun LocationLabel(label: String, text: String, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(52.dp)
+            .height(64.dp)
             .clip(RoundedCornerShape(8.dp))
             .background(Color(0xFFF2F5F7))
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp),
+            .padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
@@ -265,7 +265,7 @@ private fun LocationLabel(label: String, text: String, onClick: () -> Unit) {
             fontWeight = FontWeight.Bold,
             fontSize = 20.sp,
             lineHeight = 28.sp,
-            textAlign = TextAlign.Center
+            textAlign = TextAlign.Start
         )
     }
 }

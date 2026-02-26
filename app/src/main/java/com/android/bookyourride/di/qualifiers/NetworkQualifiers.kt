@@ -12,4 +12,4 @@ annotation class AqiClient
 
 @Qualifier
 @Retention(AnnotationRetention.BINARY)
-annotation class GeocodingClient
+annotation class Geolocation

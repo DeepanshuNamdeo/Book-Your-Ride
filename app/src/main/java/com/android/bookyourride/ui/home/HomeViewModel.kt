@@ -1,11 +1,13 @@
 package com.android.bookyourride.ui.home
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.android.bookyourride.data.repository.location.LocationRepository
 import com.android.bookyourride.data.repository.weather.WeatherRepository
 import com.google.android.gms.maps.model.LatLng
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -83,35 +85,41 @@ class HomeViewModel @Inject constructor(
     fun onButtonClicked() {
         if (_uiState.value.isLoading) return // Prevent spam
 
-        _uiState.value.currentLatLng.let { currentLatLng ->
-            when (_uiState.value.stage) {
+        val stage = _uiState.value.stage
+        val currentLatLng = _uiState.value.currentLatLng
+
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true) }
+            when (stage) {
                 SelectionStage.SelectingA -> {
-                    val location = LocationData(
-                        latLng = currentLatLng,
-                        displayName = "Point A"
-                    )
-                    _uiState.update { it.copy(stage = SelectionStage.SelectingB, locationA = location) }
+                    val locationADeferred = async { reverseGeocode(currentLatLng) }
+                    val locationA = locationADeferred.await()
+                    _uiState.update { it.copy(isLoading = false, locationA = locationA, stage = SelectionStage.SelectingB) }
                 }
 
                 SelectionStage.SelectingB -> {
-                    val location = LocationData(
-                        latLng = currentLatLng,
-                        displayName = "Point B"
-                    )
-                    _uiState.update { it.copy(stage = SelectionStage.ReadyToBook, locationB = location) }
+                    val locationBDeferred = async { reverseGeocode(currentLatLng) }
+                    val locationB = locationBDeferred.await()
+                    _uiState.update { it.copy(isLoading = false, locationB = locationB, stage = SelectionStage.ReadyToBook) }
                 }
 
                 SelectionStage.ReadyToBook -> {
-                    // Simulate booking
-                    viewModelScope.launch {
-                        _uiState.update { it.copy(isLoading = true) }
-                        kotlinx.coroutines.delay(1000) // Simulate network call
-                        _uiState.update { it.copy(isLoading = false, stage = SelectionStage.SelectingA, locationA = null, locationB = null) }
-                    }
+                    kotlinx.coroutines.delay(1000) // Simulate network call
+                    _uiState.update { it.copy(isLoading = false, stage = SelectionStage.SelectingA, locationA = null, locationB = null) }
                 }
             }
         }
     }
+
+    private suspend fun reverseGeocode(latLng: LatLng): LocationData {
+        val displayName = locationRepository.reverseGeocode(latLng)
+        return LocationData(
+            latLng = latLng,
+            displayName = displayName ?: "${latLng.latitude.format(4)}, ${latLng.longitude.format(4)}"
+        )
+    }
+
+    private fun Double.format(digits: Int) = "%.${digits}f".format(this)
 
     fun onLabelClicked(labelType: LabelType) {
         viewModelScope.launch {
