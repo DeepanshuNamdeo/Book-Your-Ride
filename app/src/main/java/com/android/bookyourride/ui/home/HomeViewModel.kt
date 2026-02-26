@@ -40,6 +40,8 @@ class HomeViewModel @Inject constructor(
     private val _navigationEvent = MutableSharedFlow<NavigationEvent>()
     val navigationEvent: SharedFlow<NavigationEvent> = _navigationEvent.asSharedFlow()
 
+    private val _editingLabel = MutableStateFlow<LabelType?>(null)
+
     // Debounced flow for camera position
     private val cameraPositionFlow = MutableStateFlow<LatLng?>(null)
 
@@ -125,6 +127,19 @@ class HomeViewModel @Inject constructor(
         fetchInitialLocation()
     }
 
+    fun onNicknameResult(nickname: String) {
+        _editingLabel.value?.let { labelType ->
+            _uiState.update {
+                if (labelType == LabelType.A) {
+                    it.copy(nicknameA = nickname)
+                } else {
+                    it.copy(nicknameB = nickname)
+                }
+            }
+        }
+        _editingLabel.value = null // Reset after use
+    }
+
     private suspend fun reverseGeocode(latLng: LatLng): LocationData {
         val displayName = locationRepository.reverseGeocode(latLng)
         return LocationData(
@@ -136,8 +151,12 @@ class HomeViewModel @Inject constructor(
     private fun Double.format(digits: Int) = "%.${digits}f".format(this)
 
     fun onLabelClicked(labelType: LabelType) {
-        viewModelScope.launch {
-            _navigationEvent.emit(NavigationEvent.ToNicknameScreen(labelType))
+        val location = if (labelType == LabelType.A) _uiState.value.locationA else _uiState.value.locationB
+        if (location != null) {
+            _editingLabel.value = labelType
+            viewModelScope.launch {
+                _navigationEvent.emit(NavigationEvent.ToNicknameScreen(labelType))
+            }
         }
     }
 }

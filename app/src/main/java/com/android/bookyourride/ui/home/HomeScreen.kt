@@ -29,6 +29,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -43,7 +44,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.android.bookyourride.R
 import com.android.bookyourride.data.models.LocationData
@@ -65,16 +66,32 @@ fun HomeScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
-    val shouldReset = navController.currentBackStackEntry
+    val shouldReset by navController.currentBackStackEntry
         ?.savedStateHandle
-        ?.get<Boolean>("reset_home_screen")
+        ?.getLiveData<Boolean>("reset_home_screen")
+        ?.observeAsState(initial = false) ?: remember { mutableStateOf(false) }
 
     LaunchedEffect(shouldReset) {
-        if (shouldReset == true) {
+        if (shouldReset) {
             viewModel.resetState()
             navController.currentBackStackEntry
                 ?.savedStateHandle
-                ?.remove<Boolean>("reset_home_screen")
+                ?.set("reset_home_screen", false)
+        }
+    }
+
+    // Handle nickname result
+    val nicknameResult by navController.currentBackStackEntry
+        ?.savedStateHandle
+        ?.getLiveData<String>("nickname_result")
+        ?.observeAsState() ?: remember { mutableStateOf(null) }
+
+    LaunchedEffect(nicknameResult) {
+        nicknameResult?.let {
+            viewModel.onNicknameResult(it)
+            navController.currentBackStackEntry
+                ?.savedStateHandle
+                ?.set("nickname_result", null)
         }
     }
 
@@ -93,8 +110,11 @@ fun HomeScreen(
         viewModel.navigationEvent.collect { event ->
             when (event) {
                 is NavigationEvent.ToNicknameScreen -> {
-                    Log.d("Navigation", "Navigate to Nickname screen for ${event.labelType}")
-                    // navController.navigate("nickname/${event.labelType}")
+                    val label = event.labelType
+                    val location = if (label == LabelType.A) uiState.locationA else uiState.locationB
+                    if (location != null) {
+                        navController.navigate("nickname/${label.name}/${location.displayName}/${uiState.aqi ?: 0}")
+                    }
                 }
 
                 is NavigationEvent.ToBookingSummaryScreen -> {
@@ -209,14 +229,14 @@ fun HomeScreenContent(
                     Column(modifier = Modifier.weight(0.67f)) {
                         LocationLabel(
                             label = "A",
-                            text = uiState.locationA?.displayName ?: "Starting Point"
+                            text = uiState.nicknameA ?: uiState.locationA?.displayName ?: "Starting Point"
                         ) {
                             onLabelClicked(LabelType.A)
                         }
                         Spacer(modifier = Modifier.height(8.dp))
                         LocationLabel(
                             label = "B",
-                            text = uiState.locationB?.displayName ?: "Destination"
+                            text = uiState.nicknameB ?: uiState.locationB?.displayName ?: "Destination"
                         ) {
                             onLabelClicked(LabelType.B)
                         }

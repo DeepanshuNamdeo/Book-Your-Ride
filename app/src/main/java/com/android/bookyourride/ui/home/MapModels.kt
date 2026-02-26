@@ -25,7 +25,9 @@ enum class LabelType {
 data class MapUiState(
     val stage: SelectionStage = SelectionStage.SelectingA,
     val locationA: LocationData? = null,
+    val nicknameA: String? = null,
     val locationB: LocationData? = null,
+    val nicknameB: String? = null,
     val currentLatLng: LatLng = LatLng(1.35, 103.87), // Default to Singapore
     val startPosition: LatLng? = null,
     val aqi: Int? = null,
