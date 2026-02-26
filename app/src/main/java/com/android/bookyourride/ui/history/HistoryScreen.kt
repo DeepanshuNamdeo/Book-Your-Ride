@@ -91,7 +91,7 @@ fun HistoryScreenContent(
                 horizontalArrangement = Arrangement.SpaceAround
             ) {
                 Column(
-                    modifier = Modifier.weight(0.5f),
+                    modifier = Modifier.weight(0.5f).padding(bottom = 16.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(
@@ -103,6 +103,7 @@ fun HistoryScreenContent(
                         lineHeight = 24.sp,
                         textAlign = TextAlign.Center
                     )
+                    Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         text = "${uiState.totalCount}",
                         fontSize = 24.sp,
@@ -126,6 +127,7 @@ fun HistoryScreenContent(
                         lineHeight = 24.sp,
                         textAlign = TextAlign.Center
                     )
+                    Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         text = "${uiState.totalPrice}",
                         fontSize = 24.sp,
