@@ -3,6 +3,8 @@ package com.android.bookyourride.ui.home
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.android.bookyourride.data.models.LocationData
+import com.android.bookyourride.data.repository.booking.BookingRepository
 import com.android.bookyourride.data.repository.location.LocationRepository
 import com.android.bookyourride.data.repository.weather.WeatherRepository
 import com.google.android.gms.maps.model.LatLng
@@ -28,7 +30,8 @@ import kotlin.math.round
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     private val locationRepository: LocationRepository,
-    private val weatherRepository: WeatherRepository
+    private val weatherRepository: WeatherRepository,
+    private val bookingRepository: BookingRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(MapUiState())
@@ -104,11 +107,22 @@ class HomeViewModel @Inject constructor(
                 }
 
                 SelectionStage.ReadyToBook -> {
-                    kotlinx.coroutines.delay(1000) // Simulate network call
-                    _uiState.update { it.copy(isLoading = false, stage = SelectionStage.SelectingA, locationA = null, locationB = null) }
+                    val locationA = _uiState.value.locationA
+                    val locationB = _uiState.value.locationB
+                    if (locationA != null && locationB != null) {
+                        bookingRepository.book(locationA, locationB, _uiState.value.aqi, _uiState.value.aqi).getOrNull()?.let {
+                            _navigationEvent.emit(NavigationEvent.ToBookingSummaryScreen(it.id))
+                        }
+                    }
+                    _uiState.update { it.copy(isLoading = false) }
                 }
             }
         }
+    }
+
+    fun resetState() {
+        _uiState.value = MapUiState()
+        fetchInitialLocation()
     }
 
     private suspend fun reverseGeocode(latLng: LatLng): LocationData {

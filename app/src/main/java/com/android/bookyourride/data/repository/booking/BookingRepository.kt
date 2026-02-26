@@ -15,7 +15,7 @@ interface BookingRepository {
      * @param pointB The destination location.
      * @return A [Result] containing the [Booking] on success, or an exception on failure.
      */
-    suspend fun book(pointA: LocationData, pointB: LocationData): Result<Booking>
+    suspend fun book(pointA: LocationData, pointB: LocationData, aqiA: Int?, aqiB: Int?): Result<Booking>
 
     /**
      * Retrieves a booking by its unique ID.

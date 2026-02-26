@@ -1,7 +1,7 @@
 package com.android.bookyourride.di
 
 import com.android.bookyourride.data.remote.aqi.AqiApiService
-import com.android.bookyourride.data.remote.booking.ApiService
+import com.android.bookyourride.data.remote.booking.BookingApiService
 import com.android.bookyourride.data.remote.geocoding.GeocodingApiService
 import com.android.bookyourride.di.network.MockInterceptor
 import com.android.bookyourride.di.qualifiers.AqiClient
@@ -75,8 +75,8 @@ object NetworkModule {
     // API Service providers
     @Provides
     @Singleton
-    fun provideApiService(@MockClient retrofit: Retrofit): ApiService {
-        return retrofit.create(ApiService::class.java)
+    fun provideApiService(@MockClient retrofit: Retrofit): BookingApiService {
+        return retrofit.create(BookingApiService::class.java)
     }
 
     @Provides

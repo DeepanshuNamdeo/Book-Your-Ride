@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.android.bookyourride.R
+import com.android.bookyourride.data.models.LocationData
 import com.android.bookyourride.ui.theme.BookYourRideTheme
 import com.android.bookyourride.ui.theme.pretendard
 import com.google.android.gms.maps.CameraUpdateFactory
@@ -64,6 +65,19 @@ fun HomeScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
+    val shouldReset = navController.currentBackStackEntry
+        ?.savedStateHandle
+        ?.get<Boolean>("reset_home_screen")
+
+    LaunchedEffect(shouldReset) {
+        if (shouldReset == true) {
+            viewModel.resetState()
+            navController.currentBackStackEntry
+                ?.savedStateHandle
+                ?.remove<Boolean>("reset_home_screen")
+        }
+    }
+
     val locationPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),
         onResult = { isGranted ->
@@ -81,6 +95,10 @@ fun HomeScreen(
                 is NavigationEvent.ToNicknameScreen -> {
                     Log.d("Navigation", "Navigate to Nickname screen for ${event.labelType}")
                     // navController.navigate("nickname/${event.labelType}")
+                }
+
+                is NavigationEvent.ToBookingSummaryScreen -> {
+                    navController.navigate("bookingSummary/${event.bookingId}")
                 }
             }
         }

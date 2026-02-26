@@ -1,5 +1,6 @@
 package com.android.bookyourride.ui.home
 
+import com.android.bookyourride.data.models.LocationData
 import com.google.android.gms.maps.model.LatLng
 
 /**
@@ -17,17 +18,6 @@ enum class SelectionStage {
 enum class LabelType {
     A, B
 }
-
-/**
- * Holds data for a selected location.
- *
- * @param latLng The geographical coordinates.
- * @param displayName A user-friendly name for the location.
- */
-data class LocationData(
-    val latLng: LatLng,
-    val displayName: String
-)
 
 /**
  * Represents the complete UI state for the Home/Map screen.
@@ -49,4 +39,5 @@ data class MapUiState(
  */
 sealed class NavigationEvent {
     data class ToNicknameScreen(val labelType: LabelType) : NavigationEvent()
+    data class ToBookingSummaryScreen(val bookingId: String) : NavigationEvent()
 }

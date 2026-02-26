@@ -1,6 +1,7 @@
 package com.android.bookyourride.di.network
 
-import com.android.bookyourride.data.models.BookingResponse
+import com.android.bookyourride.data.models.Booking
+import com.android.bookyourride.data.models.BookingRequest
 import com.google.gson.Gson
 import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
@@ -8,7 +9,7 @@ import okhttp3.Protocol
 import okhttp3.Request
 import okhttp3.Response
 import okhttp3.ResponseBody.Companion.toResponseBody
-import java.util.UUID
+import kotlin.random.Random
 
 /**
  * An OkHttp interceptor that mocks backend responses for the Ride Booking API.
@@ -28,7 +29,7 @@ class MockInterceptor : Interceptor {
         Thread.sleep((300..500).random().toLong())
 
         return when {
-            path.endsWith("/book") && request.method == "POST" -> handleBookingRequest(request)
+            path.endsWith("/books") && request.method == "POST" -> handleBookingRequest(request)
             else -> chain.proceed(request) // Allow other requests to proceed (if any)
         }
     }
@@ -39,13 +40,31 @@ class MockInterceptor : Interceptor {
      * It calculates a dynamic price based on a random distance.
      */
     private fun handleBookingRequest(request: Request): Response {
+        val requestBody = request.body?.let { body ->
+            val buffer = okio.Buffer()
+            body.writeTo(buffer)
+            gson.fromJson(buffer.readUtf8(), BookingRequest::class.java)
+        }
+
         val distance = (10..99).random().toDouble()
         val price = distance * 2.5
 
-        val response = BookingResponse(
-            bookingId = UUID.randomUUID().toString(),
-            price = price
-        )
+        val response = if (requestBody != null) {
+            Booking(
+                a = requestBody.a,
+                b = requestBody.b,
+                price = price.toInt(),
+            )
+        } else {
+            // Return an error or default response if the request body is missing
+            return Response.Builder()
+                .code(400)
+                .message("Bad Request")
+                .protocol(Protocol.HTTP_1_1)
+                .request(request)
+                .body("{\"error\": \"Missing request body\"}".toResponseBody("application/json".toMediaType()))
+                .build()
+        }
 
         val responseJson = gson.toJson(response)
         return Response.Builder()
