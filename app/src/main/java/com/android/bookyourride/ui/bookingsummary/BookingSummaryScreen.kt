@@ -25,7 +25,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,7 +34,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.android.bookyourride.R
 import com.android.bookyourride.ui.theme.BookYourRideTheme
@@ -47,7 +47,7 @@ fun BookingSummaryScreen(
     navController: NavController,
     viewModel: BookingSummaryViewModel = hiltViewModel()
 ) {
-    val uiState by viewModel.uiState.collectAsState()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     val handleBack = {
         navController.previousBackStackEntry
@@ -157,7 +157,11 @@ fun BookingSummaryScreenContent(
 }
 
 @Composable
-fun LocationDetail(label: String, location: BookingSummaryLocationUiModel?, modifier: Modifier = Modifier) {
+fun LocationDetail(
+    label: String,
+    location: BookingSummaryLocationUiModel?,
+    modifier: Modifier = Modifier
+) {
     Row(
         modifier = modifier.fillMaxWidth(),
         verticalAlignment = Alignment.Top
@@ -187,7 +191,8 @@ fun LocationDetail(label: String, location: BookingSummaryLocationUiModel?, modi
                 )
                 Spacer(modifier = Modifier.width(16.dp))
                 Text(
-                    text = location?.aqi?.toString() ?: stringResource(R.string.summary_aqi_placeholder),
+                    text = location?.aqi?.toString()
+                        ?: stringResource(R.string.summary_aqi_placeholder),
                     color = Color.Black,
                     fontWeight = FontWeight.Bold,
                     fontSize = 18.sp,
@@ -220,9 +225,18 @@ fun LocationDetail(label: String, location: BookingSummaryLocationUiModel?, modi
 @Composable
 fun BookingSummaryScreenPreview() {
     BookYourRideTheme {
-        val locationA = BookingSummaryLocationUiModel(displayName = "Seoul A Location", aqi = 30, nickname = null)
-        val locationB = BookingSummaryLocationUiModel(displayName = "Seoul B Location", aqi = 40, nickname = "Home")
-        val summary = BookingSummaryUiModel(locationA = locationA, locationB = locationB, price = 10000)
+        val locationA = BookingSummaryLocationUiModel(
+            displayName = "Seoul A Location",
+            aqi = 30,
+            nickname = null
+        )
+        val locationB = BookingSummaryLocationUiModel(
+            displayName = "Seoul B Location",
+            aqi = 40,
+            nickname = "Home"
+        )
+        val summary =
+            BookingSummaryUiModel(locationA = locationA, locationB = locationB, price = 10000)
         val uiState = BookingSummaryUiState(bookingSummary = summary, isLoading = false)
 
         BookingSummaryScreenContent(
