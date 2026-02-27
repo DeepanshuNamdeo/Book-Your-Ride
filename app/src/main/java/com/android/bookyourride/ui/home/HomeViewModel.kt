@@ -86,11 +86,15 @@ class HomeViewModel @Inject constructor(
                         round(old.longitude * 1000) == round(new.longitude * 1000))
             }
             .onEach { latLng ->
-                _internalState.update { it.copy(currentLatLng = latLng) }
-                val aqi = weatherRepository.getAqi(latLng.latitude, latLng.longitude)
-                _internalState.update { it.copy(aqi = aqi) }
+                fetchAqi(latLng)
             }
             .launchIn(viewModelScope)
+    }
+
+    private suspend fun fetchAqi(latLng: LatLng) {
+        _internalState.update { it.copy(currentLatLng = latLng) }
+        val aqi = weatherRepository.getAqi(latLng.latitude, latLng.longitude)
+        _internalState.update { it.copy(aqi = aqi) }
     }
 
     fun onPermissionResult(isGranted: Boolean) {
@@ -110,6 +114,7 @@ class HomeViewModel @Inject constructor(
                         currentLatLng = it
                     )
                 }
+                fetchAqi(it)
             }
         }
     }
