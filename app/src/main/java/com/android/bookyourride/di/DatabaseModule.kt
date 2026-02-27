@@ -1,7 +1,8 @@
-package com.android.bookyourride.data.local
+package com.android.bookyourride.di
 
 import android.content.Context
 import androidx.room.Room
+import com.android.bookyourride.data.local.AppDatabase
 import com.android.bookyourride.data.local.dao.BookingDao
 import com.android.bookyourride.data.local.dao.LocationDao
 import dagger.Module
@@ -21,16 +22,18 @@ object DatabaseModule {
         return Room.databaseBuilder(
             context,
             AppDatabase::class.java,
-            "book_your_ride_database"
+            "book_your_ride.db"
         ).build()
     }
 
     @Provides
+    @Singleton
     fun provideLocationDao(appDatabase: AppDatabase): LocationDao {
         return appDatabase.locationDao()
     }
 
     @Provides
+    @Singleton
     fun provideBookingDao(appDatabase: AppDatabase): BookingDao {
         return appDatabase.bookingDao()
     }

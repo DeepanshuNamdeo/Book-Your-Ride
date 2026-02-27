@@ -3,7 +3,8 @@ package com.android.bookyourride.data.repository.location
 import android.annotation.SuppressLint
 import android.content.Context
 import android.os.Looper
-import android.util.Log
+import com.android.bookyourride.data.local.dao.LocationDao
+import com.android.bookyourride.data.local.entity.LocationEntity
 import com.android.bookyourride.data.remote.geocoding.GeocodingApiService
 import com.google.android.gms.location.LocationCallback
 import com.google.android.gms.location.LocationRequest
@@ -19,7 +20,8 @@ import javax.inject.Inject
 
 class LocationRepositoryImpl @Inject constructor(
     @ApplicationContext private val context: Context,
-    private val geocodingApiService: GeocodingApiService
+    private val geocodingApiService: GeocodingApiService,
+    private val locationDao: LocationDao,
 ) : LocationRepository {
 
     @SuppressLint("MissingPermission")
@@ -50,7 +52,7 @@ class LocationRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun reverseGeocode(latLng: LatLng): String? {
+    private suspend fun reverseGeocode(latLng: LatLng): String? {
         return try {
             val response = geocodingApiService.reverseGeocode(latLng.latitude, latLng.longitude)
             val administrative = response.localityInfo?.administrative
@@ -61,8 +63,31 @@ class LocationRepositoryImpl @Inject constructor(
                 administrative?.firstOrNull()?.name
             }
         } catch (e: Exception) {
-            Log.e("GeocodingApiError", "Error fetching reverse geocode", e)
             null
         }
+    }
+
+    override suspend fun addLocationFromLatLng(latLng: LatLng, aqi: Int?): Long {
+        val name = reverseGeocode(latLng) ?: "${latLng.latitude}, ${latLng.longitude}"
+        val locationEntity = LocationEntity(
+            lat = latLng.latitude,
+            lng = latLng.longitude,
+            aqi = aqi,
+            name = name,
+            nickname = null
+        )
+        return locationDao.insertLocation(locationEntity)
+    }
+
+    override fun getLocationFlow(id: Long): Flow<LocationEntity?> {
+        return locationDao.getLocationFlow(id)
+    }
+
+    override suspend fun updateNickname(id: Long, nickname: String) {
+        locationDao.updateNickname(id, nickname)
+    }
+
+    override suspend fun getLocationEntity(id: Long): LocationEntity? {
+        return locationDao.getLocation(id)
     }
 }

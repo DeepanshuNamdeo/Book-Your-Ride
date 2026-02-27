@@ -1,7 +1,6 @@
 package com.android.bookyourride.ui.home
 
 import android.Manifest
-import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
@@ -44,10 +43,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.android.bookyourride.R
-import com.android.bookyourride.data.models.LocationData
+import com.android.bookyourride.ui.home.HomeUiModel
+import com.android.bookyourride.navigation.NavigationEvent
 import com.android.bookyourride.ui.theme.BookYourRideTheme
 import com.android.bookyourride.ui.theme.pretendard
 import com.google.android.gms.maps.CameraUpdateFactory
@@ -80,20 +80,6 @@ fun HomeScreen(
         }
     }
 
-    // Handle nickname result
-    val nicknameResult by navController.currentBackStackEntry
-        ?.savedStateHandle
-        ?.getLiveData<String>("nickname_result")
-        ?.observeAsState() ?: remember { mutableStateOf(null) }
-
-    LaunchedEffect(nicknameResult) {
-        nicknameResult?.let {
-            viewModel.onNicknameResult(it)
-            navController.currentBackStackEntry
-                ?.savedStateHandle
-                ?.set("nickname_result", null)
-        }
-    }
 
     val locationPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),
@@ -110,11 +96,7 @@ fun HomeScreen(
         viewModel.navigationEvent.collect { event ->
             when (event) {
                 is NavigationEvent.ToNicknameScreen -> {
-                    val label = event.labelType
-                    val location = if (label == LabelType.A) uiState.locationA else uiState.locationB
-                    if (location != null) {
-                        navController.navigate("nickname/${label.name}/${location.displayName}/${uiState.aqi ?: 0}")
-                    }
+                    navController.navigate("nickname/${event.labelType}/${event.locationId}")
                 }
 
                 is NavigationEvent.ToBookingSummaryScreen -> {
@@ -135,7 +117,7 @@ fun HomeScreen(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreenContent(
-    uiState: MapUiState,
+    uiState: HomeUiState,
     onLabelClicked: (LabelType) -> Unit,
     onButtonClicked: () -> Unit,
     onCameraIdle: (LatLng) -> Unit
@@ -163,7 +145,10 @@ fun HomeScreenContent(
             TopAppBar(
                 title = { },
                 actions = {
-                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(end = 16.dp)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.padding(end = 16.dp)
+                    ) {
                         Text(
                             text = "aqi ",
                             color = Color(0xFF67696A),
@@ -229,14 +214,14 @@ fun HomeScreenContent(
                     Column(modifier = Modifier.weight(0.67f)) {
                         LocationLabel(
                             label = "A",
-                            text = uiState.nicknameA ?: uiState.locationA?.displayName ?: "Starting Point"
+                            text = uiState.locationA?.displayName ?: "Starting Point"
                         ) {
                             onLabelClicked(LabelType.A)
                         }
                         Spacer(modifier = Modifier.height(8.dp))
                         LocationLabel(
                             label = "B",
-                            text = uiState.nicknameB ?: uiState.locationB?.displayName ?: "Destination"
+                            text = uiState.locationB?.displayName ?: "Destination"
                         ) {
                             onLabelClicked(LabelType.B)
                         }
@@ -313,10 +298,10 @@ private fun LocationLabel(label: String, text: String, onClick: () -> Unit) {
 fun HomeScreenPreview() {
     BookYourRideTheme {
         HomeScreenContent(
-            uiState = MapUiState(
+            uiState = HomeUiState(
                 stage = SelectionStage.ReadyToBook,
-                locationA = LocationData(LatLng(1.35, 103.87), "Starting Point"),
-                locationB = LocationData(LatLng(1.36, 103.88), "Destination"),
+                locationA = HomeUiModel(1, "Starting Point", 25),
+                locationB = HomeUiModel(2, "Destination", 30),
                 aqi = 25
             ),
             onLabelClicked = {},

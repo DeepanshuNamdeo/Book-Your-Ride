@@ -50,11 +50,7 @@ fun NicknameScreen(
         label = label,
         locationName = locationName,
         aqi = aqi,
-        onConfirm = { nickname ->
-            navController.previousBackStackEntry
-                ?.savedStateHandle
-                ?.set("nickname_result", nickname)
-            navController.popBackStack()
+        onConfirm = {
         },
         onBack = { navController.popBackStack() }
     )
