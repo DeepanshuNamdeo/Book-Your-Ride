@@ -31,6 +31,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -39,6 +40,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
+import com.android.bookyourride.R
 import com.android.bookyourride.ui.home.LabelType
 import com.android.bookyourride.ui.theme.BookYourRideTheme
 import com.android.bookyourride.ui.theme.pretendard
@@ -102,7 +104,7 @@ fun NicknameScreenContent(
                 verticalAlignment = Alignment.Top
             ) {
                 Text(
-                    text = labelType.name,
+                    text = stringResource(if (labelType == LabelType.A) R.string.nickname_label_a else R.string.nickname_label_b),
                     fontFamily = pretendard,
                     fontWeight = FontWeight.Bold,
                     lineHeight = 32.sp,
@@ -124,7 +126,7 @@ fun NicknameScreenContent(
                     ) {
                         Text(
                             modifier = Modifier.weight(0.5f),
-                            text = "aqi",
+                            text = stringResource(R.string.nickname_aqi_label),
                             color = Color(0xFF67696A),
                             fontWeight = FontWeight.Bold,
                             fontSize = 18.sp,
@@ -133,7 +135,7 @@ fun NicknameScreenContent(
                         )
                         Text(
                             modifier = Modifier.weight(0.5f),
-                            text = "${locationData.aqi ?: "--"}",
+                            text = locationData.aqi?.toString() ?: stringResource(R.string.nickname_aqi_placeholder),
                             color = Color.Black,
                             fontWeight = FontWeight.Bold,
                             fontSize = 18.sp,
@@ -160,7 +162,7 @@ fun NicknameScreenContent(
                 ),
                 placeholder = {
                     Text(
-                        text = "nickname",
+                        text = stringResource(R.string.nickname_text_field_placeholder),
                         fontWeight = FontWeight.Bold,
                         fontSize = 20.sp,
                         lineHeight = 28.sp,
@@ -192,7 +194,7 @@ fun NicknameScreenContent(
                 colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFFC400))
             ) {
                 Text(
-                    text = "Confirm",
+                    text = stringResource(R.string.nickname_confirm_button),
                     color = Color.Black,
                     fontFamily = pretendard,
                     fontWeight = FontWeight.Bold,

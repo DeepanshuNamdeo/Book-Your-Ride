@@ -30,12 +30,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
+import com.android.bookyourride.R
 import com.android.bookyourride.ui.theme.BookYourRideTheme
 import com.android.bookyourride.ui.theme.pretendard
 
@@ -100,7 +102,7 @@ fun BookingSummaryScreenContent(
             .fillMaxSize()
     ) {
         LocationDetail(
-            label = "A",
+            label = stringResource(R.string.summary_label_a),
             location = booking.bookingSummary?.locationA,
             modifier = Modifier.padding(top = 16.dp, start = 16.dp, end = 16.dp)
         )
@@ -108,7 +110,7 @@ fun BookingSummaryScreenContent(
         HorizontalDivider()
         Spacer(modifier = Modifier.height(16.dp))
         LocationDetail(
-            label = "B",
+            label = stringResource(R.string.summary_label_b),
             location = booking.bookingSummary?.locationB,
             modifier = Modifier.padding(horizontal = 16.dp)
         )
@@ -121,7 +123,7 @@ fun BookingSummaryScreenContent(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "Price",
+                text = stringResource(R.string.summary_price),
                 fontFamily = pretendard,
                 fontWeight = FontWeight.Bold,
                 fontSize = 20.sp
@@ -144,7 +146,7 @@ fun BookingSummaryScreenContent(
             colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFFC400))
         ) {
             Text(
-                text = "History",
+                text = stringResource(R.string.summary_history),
                 color = Color.Black,
                 fontFamily = pretendard,
                 fontWeight = FontWeight.Bold,
@@ -169,7 +171,7 @@ fun LocationDetail(label: String, location: BookingSummaryLocationUiModel?, modi
         Spacer(modifier = Modifier.width(16.dp))
         Column {
             Text(
-                text = location?.displayName ?: "na",
+                text = location?.displayName ?: stringResource(R.string.summary_na),
                 fontWeight = FontWeight.Bold,
                 fontSize = 24.sp,
                 lineHeight = 32.sp
@@ -177,7 +179,7 @@ fun LocationDetail(label: String, location: BookingSummaryLocationUiModel?, modi
             Spacer(modifier = Modifier.height(8.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = "aqi",
+                    text = stringResource(R.string.summary_aqi),
                     color = Color(0xFF67696A),
                     fontWeight = FontWeight.Bold,
                     fontSize = 18.sp,
@@ -185,7 +187,7 @@ fun LocationDetail(label: String, location: BookingSummaryLocationUiModel?, modi
                 )
                 Spacer(modifier = Modifier.width(16.dp))
                 Text(
-                    text = location?.aqi?.toString() ?: "--",
+                    text = location?.aqi?.toString() ?: stringResource(R.string.summary_aqi_placeholder),
                     color = Color.Black,
                     fontWeight = FontWeight.Bold,
                     fontSize = 18.sp,
@@ -195,7 +197,7 @@ fun LocationDetail(label: String, location: BookingSummaryLocationUiModel?, modi
             Spacer(modifier = Modifier.height(8.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = "nickname",
+                    text = stringResource(R.string.summary_nickname),
                     color = Color(0xFF67696A),
                     fontWeight = FontWeight.Bold,
                     fontSize = 18.sp,
@@ -203,7 +205,7 @@ fun LocationDetail(label: String, location: BookingSummaryLocationUiModel?, modi
                 )
                 Spacer(modifier = Modifier.width(16.dp))
                 Text(
-                    text = location?.nickname ?: "na",
+                    text = location?.nickname ?: stringResource(R.string.summary_na),
                     color = Color.Black,
                     fontWeight = FontWeight.Bold,
                     fontSize = 18.sp,

@@ -26,6 +26,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -33,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
+import com.android.bookyourride.R
 import com.android.bookyourride.ui.theme.BookYourRideTheme
 import com.android.bookyourride.ui.theme.pretendard
 
@@ -93,7 +95,7 @@ fun HistoryScreenContent(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(
-                        text = "Total Count",
+                        text = stringResource(R.string.history_total_count),
                         color = Color(0xFF7C7E80),
                         fontSize = 18.sp,
                         fontFamily = pretendard,
@@ -103,7 +105,7 @@ fun HistoryScreenContent(
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = "${uiState.totalCount}",
+                        text = uiState.totalCount.toString(),
                         fontSize = 24.sp,
                         fontWeight = FontWeight.Bold,
                         fontFamily = pretendard,
@@ -117,7 +119,7 @@ fun HistoryScreenContent(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(
-                        text = "Total Price",
+                        text = stringResource(R.string.history_total_price),
                         color = Color(0xFF7C7E80),
                         fontSize = 18.sp,
                         fontFamily = pretendard,
@@ -127,7 +129,7 @@ fun HistoryScreenContent(
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = "${uiState.totalPrice}",
+                        text = uiState.totalPrice.toString(),
                         fontSize = 24.sp,
                         fontWeight = FontWeight.Bold,
                         fontFamily = pretendard,
@@ -139,13 +141,16 @@ fun HistoryScreenContent(
             }
             HorizontalDivider(thickness = 8.dp, color = Color(0xFFD9DDE0))
             Spacer(modifier = Modifier.height(8.dp))
-            LazyColumn() {
-                itemsIndexed(uiState.bookings) { index, booking ->
-                    HistoryListItem(booking = booking)
-                    if (index < uiState.bookings.size - 1) {
-                        HorizontalDivider(thickness = 1.dp, color = Color(0xFFD9DDE0))
+            LazyColumn {
+                itemsIndexed(
+                    items = uiState.bookings,
+                    itemContent = { index: Int, item: HistoryItemUiModel ->
+                        HistoryListItem(booking = item)
+                        if (index < uiState.bookings.size - 1) {
+                            HorizontalDivider(thickness = 1.dp, color = Color(0xFFD9DDE0))
+                        }
                     }
-                }
+                )
             }
         }
     }
@@ -160,7 +165,7 @@ fun HistoryListItem(booking: HistoryItemUiModel) {
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                text = "A",
+                text = stringResource(R.string.history_label_a),
                 fontWeight = FontWeight.Bold,
                 fontSize = 18.sp,
                 fontFamily = pretendard,
@@ -180,7 +185,7 @@ fun HistoryListItem(booking: HistoryItemUiModel) {
         Spacer(modifier = Modifier.height(16.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                text = "B",
+                text = stringResource(R.string.history_label_b),
                 fontWeight = FontWeight.Bold,
                 fontSize = 18.sp,
                 fontFamily = pretendard,

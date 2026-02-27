@@ -38,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -46,7 +47,6 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.android.bookyourride.R
-import com.android.bookyourride.ui.home.HomeUiModel
 import com.android.bookyourride.navigation.NavigationEvent
 import com.android.bookyourride.ui.theme.BookYourRideTheme
 import com.android.bookyourride.ui.theme.pretendard
@@ -150,7 +150,7 @@ fun HomeScreenContent(
                         modifier = Modifier.padding(end = 16.dp)
                     ) {
                         Text(
-                            text = "aqi ",
+                            text = stringResource(R.string.home_aqi_label),
                             color = Color(0xFF67696A),
                             fontFamily = pretendard,
                             fontWeight = FontWeight.Bold,
@@ -160,7 +160,7 @@ fun HomeScreenContent(
                         )
                         Spacer(modifier = Modifier.width(16.dp))
                         Text(
-                            text = uiState.aqi?.toString() ?: "--",
+                            text = uiState.aqi?.toString() ?: stringResource(R.string.home_aqi_placeholder),
                             color = Color.Black,
                             fontFamily = pretendard,
                             fontWeight = FontWeight.Bold,
@@ -213,15 +213,15 @@ fun HomeScreenContent(
                 ) {
                     Column(modifier = Modifier.weight(0.67f)) {
                         LocationLabel(
-                            label = "A",
-                            text = uiState.locationA?.displayName ?: "Starting Point"
+                            label = stringResource(R.string.home_label_a),
+                            text = uiState.locationA?.displayName ?: stringResource(R.string.home_starting_point_placeholder)
                         ) {
                             onLabelClicked(LabelType.A)
                         }
                         Spacer(modifier = Modifier.height(8.dp))
                         LocationLabel(
-                            label = "B",
-                            text = uiState.locationB?.displayName ?: "Destination"
+                            label = stringResource(R.string.home_label_b),
+                            text = uiState.locationB?.displayName ?: stringResource(R.string.home_destination_placeholder)
                         ) {
                             onLabelClicked(LabelType.B)
                         }
@@ -243,9 +243,9 @@ fun HomeScreenContent(
                         } else {
                             Text(
                                 text = when (uiState.stage) {
-                                    SelectionStage.SelectingA -> "Set A"
-                                    SelectionStage.SelectingB -> "Set B"
-                                    SelectionStage.ReadyToBook -> "Book"
+                                    SelectionStage.SelectingA -> stringResource(R.string.home_set_a)
+                                    SelectionStage.SelectingB -> stringResource(R.string.home_set_b)
+                                    SelectionStage.ReadyToBook -> stringResource(R.string.home_book)
                                 },
                                 color = Color.Black,
                                 fontFamily = pretendard,
@@ -275,7 +275,7 @@ private fun LocationLabel(label: String, text: String, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            text = "$label: ",
+            text = stringResource(R.string.home_label_format, label),
             fontFamily = pretendard,
             fontWeight = FontWeight.Bold,
             fontSize = 20.sp,

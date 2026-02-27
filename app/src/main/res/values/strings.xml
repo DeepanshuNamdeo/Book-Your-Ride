@@ -1,3 +1,39 @@
 <resources>
     <string name="app_name">Book your ride</string>
+
+    <!-- Home Screen -->
+    <string name="home_aqi_label">aqi </string>
+    <string name="home_aqi_placeholder">--</string>
+    <string name="home_starting_point_placeholder">Starting Point</string>
+    <string name="home_destination_placeholder">Destination</string>
+    <string name="home_set_a">Set A</string>
+    <string name="home_set_b">Set B</string>
+    <string name="home_book">Book</string>
+    <string name="home_label_a">A</string>
+    <string name="home_label_b">B</string>
+    <string name="home_label_format">%1$s: </string>
+
+    <!-- Booking Summary Screen -->
+    <string name="summary_label_a">A</string>
+    <string name="summary_label_b">B</string>
+    <string name="summary_price">Price</string>
+    <string name="summary_history">History</string>
+    <string name="summary_aqi">aqi</string>
+    <string name="summary_aqi_placeholder">--</string>
+    <string name="summary_nickname">nickname</string>
+    <string name="summary_na">na</string>
+
+    <!-- History Screen -->
+    <string name="history_total_count">Total Count</string>
+    <string name="history_total_price">Total Price</string>
+    <string name="history_label_a">A</string>
+    <string name="history_label_b">B</string>
+
+    <!-- Nickname Screen -->
+    <string name="nickname_label_a">A</string>
+    <string name="nickname_label_b">B</string>
+    <string name="nickname_aqi_label">aqi</string>
+    <string name="nickname_aqi_placeholder">--</string>
+    <string name="nickname_text_field_placeholder">nickname</string>
+    <string name="nickname_confirm_button">Confirm</string>
 </resources>

@@ -5,6 +5,6 @@ import com.android.bookyourride.data.local.entity.LocationEntity
 fun LocationEntity.toNicknameScreenUiModel(): NicknameScreenUiModel {
     return NicknameScreenUiModel(
         displayName = this.nickname ?: this.name,
-        aqi = this.aqi
+        aqi = this.aqi,
     )
 }
