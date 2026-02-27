@@ -300,8 +300,8 @@ fun HomeScreenPreview() {
         HomeScreenContent(
             uiState = HomeUiState(
                 stage = SelectionStage.ReadyToBook,
-                locationA = HomeUiModel(1, "Starting Point", 25),
-                locationB = HomeUiModel(2, "Destination", 30),
+                locationA = HomeUiModel(1, "Starting Point", 25, false),
+                locationB = HomeUiModel(2, "Destination", 30, false),
                 aqi = 25
             ),
             onLabelClicked = {},

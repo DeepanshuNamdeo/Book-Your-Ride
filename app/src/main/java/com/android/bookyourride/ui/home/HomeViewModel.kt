@@ -188,10 +188,12 @@ class HomeViewModel @Inject constructor(
     }
 
     fun onLabelClicked(labelType: LabelType) {
-        val location = if (labelType == LabelType.A) locationA.value else locationB.value
-        location?.let {
-            viewModelScope.launch {
-                _navigationEvent.emit(NavigationEvent.ToNicknameScreen(labelType, it.id))
+        val location = if (labelType == LabelType.A) uiState.value.locationA else uiState.value.locationB
+        if (location?.hasNickname == false) {
+            location.let {
+                viewModelScope.launch {
+                    _navigationEvent.emit(NavigationEvent.ToNicknameScreen(labelType, it.id))
+                }
             }
         }
     }

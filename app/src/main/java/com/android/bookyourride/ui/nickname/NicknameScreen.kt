@@ -1,5 +1,6 @@
 package com.android.bookyourride.ui.nickname
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -13,6 +14,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -34,34 +36,44 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
+import com.android.bookyourride.ui.home.LabelType
 import com.android.bookyourride.ui.theme.BookYourRideTheme
 import com.android.bookyourride.ui.theme.pretendard
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NicknameScreen(
     navController: NavController,
-    label: String,
-    locationName: String,
-    aqi: Int?
+    viewModel: NicknameViewModel = hiltViewModel()
 ) {
-    NicknameScreenContent(
-        label = label,
-        locationName = locationName,
-        aqi = aqi,
-        onConfirm = {
-        },
-        onBack = { navController.popBackStack() }
-    )
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    if (uiState.isLoading) {
+        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            CircularProgressIndicator()
+        }
+    } else {
+        uiState.location?.let { location ->
+            NicknameScreenContent(
+                labelType = viewModel.getLabelType(),
+                locationData = location,
+                onConfirm = {
+                    viewModel.onConfirmClicked(it)
+                    navController.popBackStack()
+                },
+                onBack = { navController.popBackStack() }
+            )
+        }
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NicknameScreenContent(
-    label: String,
-    locationName: String,
-    aqi: Int?,
+    labelType: LabelType,
+    locationData: NicknameScreenUiModel,
     onConfirm: (String) -> Unit,
     onBack: () -> Unit
 ) {
@@ -90,16 +102,16 @@ fun NicknameScreenContent(
                 verticalAlignment = Alignment.Top
             ) {
                 Text(
-                    text = label,
+                    text = labelType.name,
                     fontFamily = pretendard,
                     fontWeight = FontWeight.Bold,
                     lineHeight = 32.sp,
                     fontSize = 24.sp
                 )
                 Spacer(modifier = Modifier.width(16.dp))
-                Column (modifier = Modifier.fillMaxWidth()){
+                Column(modifier = Modifier.fillMaxWidth()) {
                     Text(
-                        text = locationName,
+                        text = locationData.displayName,
                         fontWeight = FontWeight.Bold,
                         fontSize = 24.sp,
                         lineHeight = 32.sp,
@@ -121,7 +133,7 @@ fun NicknameScreenContent(
                         )
                         Text(
                             modifier = Modifier.weight(0.5f),
-                            text = "${aqi ?: "--"}",
+                            text = "${locationData.aqi ?: "--"}",
                             color = Color.Black,
                             fontWeight = FontWeight.Bold,
                             fontSize = 18.sp,
@@ -196,9 +208,8 @@ fun NicknameScreenContent(
 fun NicknameScreenPreview() {
     BookYourRideTheme {
         NicknameScreenContent(
-            label = "A",
-            locationName = "Seoul Station",
-            aqi = 35,
+            labelType = LabelType.A,
+            locationData = NicknameScreenUiModel("Seoul Station", 35),
             onConfirm = {},
             onBack = {}
         )
