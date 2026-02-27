@@ -1,7 +1,7 @@
 package com.android.bookyourride.di.network
 
-import com.android.bookyourride.data.models.Booking
-import com.android.bookyourride.data.models.BookingRequest
+import com.android.bookyourride.data.remote.booking.BookingDto
+import com.android.bookyourride.data.remote.booking.BookingRequest
 import com.google.gson.Gson
 import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
@@ -9,7 +9,7 @@ import okhttp3.Protocol
 import okhttp3.Request
 import okhttp3.Response
 import okhttp3.ResponseBody.Companion.toResponseBody
-import kotlin.random.Random
+import java.util.UUID
 
 /**
  * An OkHttp interceptor that mocks backend responses for the Ride Booking API.
@@ -46,14 +46,14 @@ class MockInterceptor : Interceptor {
             gson.fromJson(buffer.readUtf8(), BookingRequest::class.java)
         }
 
-        val distance = (10..99).random().toDouble()
-        val price = distance * 2.5
+        val price = (1000..5000).random()
 
         val response = if (requestBody != null) {
-            Booking(
+            BookingDto(
+                bookingId = UUID.randomUUID().mostSignificantBits and Long.MAX_VALUE,
                 a = requestBody.a,
                 b = requestBody.b,
-                price = price.toInt(),
+                price = price,
             )
         } else {
             // Return an error or default response if the request body is missing

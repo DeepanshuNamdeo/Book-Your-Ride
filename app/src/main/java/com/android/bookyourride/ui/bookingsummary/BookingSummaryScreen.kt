@@ -34,8 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
-import com.android.bookyourride.data.models.Booking
-import com.android.bookyourride.data.models.LocationPoint
+import com.android.bookyourride.ui.home.HomeUiModel
 import com.android.bookyourride.ui.theme.BookYourRideTheme
 import com.android.bookyourride.ui.theme.pretendard
 
@@ -45,7 +44,7 @@ fun BookingSummaryScreen(
     navController: NavController,
     viewModel: BookingSummaryViewModel = hiltViewModel()
 ) {
-    val booking by viewModel.booking.collectAsState()
+    val uiState by viewModel.uiState.collectAsState()
 
     val handleBack = {
         navController.previousBackStackEntry
@@ -73,19 +72,17 @@ fun BookingSummaryScreen(
             )
         }
     ) { paddingValues ->
-        booking?.let {
-            BookingSummaryScreenContent(
-                booking = it,
-                onHistoryClick = { navController.navigate("history") },
-                modifier = Modifier.padding(paddingValues)
-            )
-        }
+        BookingSummaryScreenContent(
+            booking = uiState,
+            onHistoryClick = { navController.navigate("history") },
+            modifier = Modifier.padding(paddingValues)
+        )
     }
 }
 
 @Composable
 fun BookingSummaryScreenContent(
-    booking: Booking,
+    booking: BookingSummaryUiState,
     onHistoryClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -95,7 +92,7 @@ fun BookingSummaryScreenContent(
     ) {
         LocationDetail(
             label = "A",
-            location = booking.a,
+            location = booking.bookingSummary?.locationA,
             nickname = "N/A",
             modifier = Modifier.padding(top = 16.dp, start = 16.dp, end = 16.dp)
         )
@@ -104,7 +101,7 @@ fun BookingSummaryScreenContent(
         Spacer(modifier = Modifier.height(16.dp))
         LocationDetail(
             label = "B",
-            location = booking.b,
+            location = booking.bookingSummary?.locationB,
             nickname = "N/A",
             modifier = Modifier.padding(horizontal = 16.dp)
         )
@@ -123,7 +120,7 @@ fun BookingSummaryScreenContent(
                 fontSize = 20.sp
             )
             Text(
-                text = "${booking.price}",
+                text = "${booking.bookingSummary?.price}",
                 fontFamily = pretendard,
                 fontWeight = FontWeight.Bold,
                 fontSize = 20.sp
@@ -151,7 +148,7 @@ fun BookingSummaryScreenContent(
 }
 
 @Composable
-fun LocationDetail(label: String, location: LocationPoint, nickname: String, modifier: Modifier = Modifier) {
+fun LocationDetail(label: String, location: HomeUiModel?, nickname: String, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier.fillMaxWidth(),
         verticalAlignment = Alignment.Top
@@ -165,7 +162,7 @@ fun LocationDetail(label: String, location: LocationPoint, nickname: String, mod
         Spacer(modifier = Modifier.width(16.dp))
         Column {
             Text(
-                text = location.name,
+                text = location?.displayName?: "na",
                 fontWeight = FontWeight.Bold,
                 fontSize = 24.sp,
                 lineHeight = 32.sp
@@ -181,7 +178,7 @@ fun LocationDetail(label: String, location: LocationPoint, nickname: String, mod
                 )
                 Spacer(modifier = Modifier.width(16.dp))
                 Text(
-                    text = "${location.aqi}",
+                    text = "${location?.aqi}",
                     color = Color.Black,
                     fontWeight = FontWeight.Bold,
                     fontSize = 18.sp,
@@ -214,12 +211,13 @@ fun LocationDetail(label: String, location: LocationPoint, nickname: String, mod
 @Composable
 fun BookingSummaryScreenPreview() {
     BookYourRideTheme {
+        val locationA = HomeUiModel(id = 1, displayName = "Seoul A Location", aqi = 30, hasNickname = false)
+        val locationB = HomeUiModel(id = 2, displayName = "Seoul B Location", aqi = 40, hasNickname = true)
+        val summary = BookingSummaryUiModel(locationA = locationA, locationB = locationB, price = 10000)
+        val uiState = BookingSummaryUiState(bookingSummary = summary, isLoading = false)
+
         BookingSummaryScreenContent(
-            booking = Booking(
-                a = LocationPoint(36.564, 127.001, 30, "Seoul A Location"),
-                b = LocationPoint(36.567, 127.0, 40, "Seoul B Location"),
-                price = 10000
-            ),
+            booking = uiState,
             onHistoryClick = {}
         )
     }

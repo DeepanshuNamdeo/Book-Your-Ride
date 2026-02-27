@@ -23,9 +23,9 @@ import androidx.room.PrimaryKey
     ]
 )
 data class BookingEntity(
-    @PrimaryKey(autoGenerate = true)
+    @PrimaryKey
     @ColumnInfo(name = "booking_id")
-    val bookingId: Long = 0,
+    val bookingId: Long,
     @ColumnInfo(name = "location_a_id")
     val locationAId: Long,
     @ColumnInfo(name = "location_b_id")

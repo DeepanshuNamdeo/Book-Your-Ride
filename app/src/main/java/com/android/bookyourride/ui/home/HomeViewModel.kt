@@ -167,14 +167,10 @@ class HomeViewModel @Inject constructor(
                     val locationAId = _internalState.value.locationA?.id
                     val locationBId = _internalState.value.locationB?.id
                     if (locationAId != null && locationBId != null) {
-                        val locationAEntity = locationRepository.getLocationEntity(locationAId)
-                        val locationBEntity = locationRepository.getLocationEntity(locationBId)
-                        if (locationAEntity != null && locationBEntity != null) {
-                        /*    bookingRepository.book(locationAEntity, locationBEntity).getOrNull()
-                                ?.let {
-                                    _navigationEvent.emit(NavigationEvent.ToBookingSummaryScreen(it.id))
-                                }
-                        */}
+                        bookingRepository.book(fromId = locationAId, toId = locationBId).getOrNull()
+                            ?.let {
+                                _navigationEvent.emit(NavigationEvent.ToBookingSummaryScreen(it.toString()))
+                            }
                     }
                     _internalState.update { it.copy(isLoading = false) }
                 }
