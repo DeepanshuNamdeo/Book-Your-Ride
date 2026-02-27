@@ -3,7 +3,7 @@ package com.android.bookyourride.di.network
 import com.android.bookyourride.data.remote.booking.BookingDto
 import com.android.bookyourride.data.remote.booking.BookingRequest
 import com.android.bookyourride.data.remote.booking.HistoryItemDto
-import com.android.bookyourride.data.remote.booking.LocationPoint
+import com.android.bookyourride.data.remote.booking.Location
 import com.google.gson.Gson
 import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
@@ -69,13 +69,13 @@ class MockInterceptor : Interceptor {
     private fun handleHistoryRequest(request: Request): Response {
         val mockHistory = listOf(
             HistoryItemDto(
-                a = LocationPoint(36.564, 127.001, 30, "서울 A 위치"),
-                b = LocationPoint(36.567, 127.0, 40, "서울 B 위치"),
+                a = Location(36.564, 127.001, 30, "서울 A 위치"),
+                b = Location(36.567, 127.0, 40, "서울 B 위치"),
                 price = 10000
             ),
             HistoryItemDto(
-                a = LocationPoint(36.577, 127.033, 50, "서울 C 위치"),
-                b = LocationPoint(36.567, 127.0, 60, "서울 D 위치"),
+                a = Location(36.577, 127.033, 50, "서울 C 위치"),
+                b = Location(36.567, 127.0, 60, "서울 D 위치"),
                 price = 20000
             )
         )

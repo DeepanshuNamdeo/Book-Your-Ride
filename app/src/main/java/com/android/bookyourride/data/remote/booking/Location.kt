@@ -1,6 +1,6 @@
 package com.android.bookyourride.data.remote.booking
 
-data class LocationPoint(
+data class Location(
     val latitude: Double,
     val longitude: Double,
     val aqi: Int?,

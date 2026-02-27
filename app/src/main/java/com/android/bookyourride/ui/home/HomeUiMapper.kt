@@ -7,6 +7,6 @@ fun LocationEntity.toHomeUiModel(): HomeUiModel {
         id = id,
         displayName = nickname ?: name,
         aqi = aqi,
-                hasNickname = this.nickname != null
+        hasNickname = this.nickname != null,
     )
 }

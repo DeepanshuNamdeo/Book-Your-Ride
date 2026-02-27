@@ -6,7 +6,7 @@ import com.android.bookyourride.data.local.entity.BookingEntity
 import com.android.bookyourride.data.local.entity.HistoryEntity
 import com.android.bookyourride.data.remote.booking.BookingApiService
 import com.android.bookyourride.data.remote.booking.BookingRequest
-import com.android.bookyourride.data.remote.booking.LocationPoint
+import com.android.bookyourride.data.remote.booking.Location
 import com.android.bookyourride.data.repository.location.LocationRepository
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
@@ -27,13 +27,13 @@ class BookingRepositoryImpl @Inject constructor(
             }
 
             val bookingRequest = BookingRequest(
-                a = LocationPoint(
+                a = Location(
                     latitude = fromLocation.lat,
                     longitude = fromLocation.lng,
                     aqi = fromLocation.aqi,
                     name = fromLocation.name
                 ),
-                b = LocationPoint(
+                b = Location(
                     latitude = toLocation.lat,
                     longitude = toLocation.lng,
                     aqi = toLocation.aqi,

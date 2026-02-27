@@ -2,7 +2,6 @@ package com.android.bookyourride.data.local.entity
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
-import com.android.bookyourride.ui.home.HomeUiModel
 
 @Entity(tableName = "locations")
 data class LocationEntity(
