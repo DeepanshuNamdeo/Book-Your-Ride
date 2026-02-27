@@ -2,6 +2,7 @@ package com.android.bookyourride.ui.bookingsummary
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -15,6 +16,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -34,7 +36,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
-import com.android.bookyourride.ui.home.HomeUiModel
 import com.android.bookyourride.ui.theme.BookYourRideTheme
 import com.android.bookyourride.ui.theme.pretendard
 
@@ -72,11 +73,19 @@ fun BookingSummaryScreen(
             )
         }
     ) { paddingValues ->
-        BookingSummaryScreenContent(
-            booking = uiState,
-            onHistoryClick = { navController.navigate("history") },
-            modifier = Modifier.padding(paddingValues)
-        )
+        if (uiState.isLoading) {
+            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator()
+            }
+        } else {
+            uiState.bookingSummary?.let {
+                BookingSummaryScreenContent(
+                    booking = uiState,
+                    onHistoryClick = { navController.navigate("history") },
+                    modifier = Modifier.padding(paddingValues)
+                )
+            }
+        }
     }
 }
 
@@ -93,7 +102,6 @@ fun BookingSummaryScreenContent(
         LocationDetail(
             label = "A",
             location = booking.bookingSummary?.locationA,
-            nickname = "N/A",
             modifier = Modifier.padding(top = 16.dp, start = 16.dp, end = 16.dp)
         )
         Spacer(modifier = Modifier.height(16.dp))
@@ -102,7 +110,6 @@ fun BookingSummaryScreenContent(
         LocationDetail(
             label = "B",
             location = booking.bookingSummary?.locationB,
-            nickname = "N/A",
             modifier = Modifier.padding(horizontal = 16.dp)
         )
         Spacer(modifier = Modifier.weight(1f))
@@ -120,7 +127,7 @@ fun BookingSummaryScreenContent(
                 fontSize = 20.sp
             )
             Text(
-                text = "${booking.bookingSummary?.price}",
+                text = booking.bookingSummary?.price?.toString() ?: "0",
                 fontFamily = pretendard,
                 fontWeight = FontWeight.Bold,
                 fontSize = 20.sp
@@ -148,7 +155,7 @@ fun BookingSummaryScreenContent(
 }
 
 @Composable
-fun LocationDetail(label: String, location: HomeUiModel?, nickname: String, modifier: Modifier = Modifier) {
+fun LocationDetail(label: String, location: BookingSummaryLocationUiModel?, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier.fillMaxWidth(),
         verticalAlignment = Alignment.Top
@@ -162,7 +169,7 @@ fun LocationDetail(label: String, location: HomeUiModel?, nickname: String, modi
         Spacer(modifier = Modifier.width(16.dp))
         Column {
             Text(
-                text = location?.displayName?: "na",
+                text = location?.displayName ?: "na",
                 fontWeight = FontWeight.Bold,
                 fontSize = 24.sp,
                 lineHeight = 32.sp
@@ -178,7 +185,7 @@ fun LocationDetail(label: String, location: HomeUiModel?, nickname: String, modi
                 )
                 Spacer(modifier = Modifier.width(16.dp))
                 Text(
-                    text = "${location?.aqi}",
+                    text = location?.aqi?.toString() ?: "--",
                     color = Color.Black,
                     fontWeight = FontWeight.Bold,
                     fontSize = 18.sp,
@@ -196,7 +203,7 @@ fun LocationDetail(label: String, location: HomeUiModel?, nickname: String, modi
                 )
                 Spacer(modifier = Modifier.width(16.dp))
                 Text(
-                    text = nickname,
+                    text = location?.nickname ?: "na",
                     color = Color.Black,
                     fontWeight = FontWeight.Bold,
                     fontSize = 18.sp,
@@ -211,8 +218,8 @@ fun LocationDetail(label: String, location: HomeUiModel?, nickname: String, modi
 @Composable
 fun BookingSummaryScreenPreview() {
     BookYourRideTheme {
-        val locationA = HomeUiModel(id = 1, displayName = "Seoul A Location", aqi = 30, hasNickname = false)
-        val locationB = HomeUiModel(id = 2, displayName = "Seoul B Location", aqi = 40, hasNickname = true)
+        val locationA = BookingSummaryLocationUiModel(displayName = "Seoul A Location", aqi = 30, nickname = null)
+        val locationB = BookingSummaryLocationUiModel(displayName = "Seoul B Location", aqi = 40, nickname = "Home")
         val summary = BookingSummaryUiModel(locationA = locationA, locationB = locationB, price = 10000)
         val uiState = BookingSummaryUiState(bookingSummary = summary, isLoading = false)
 

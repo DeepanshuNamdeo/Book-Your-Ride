@@ -5,7 +5,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.android.bookyourride.data.repository.booking.BookingRepository
 import com.android.bookyourride.data.repository.location.LocationRepository
-import com.android.bookyourride.ui.home.toHomeUiModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -34,8 +33,8 @@ class BookingSummaryViewModel @Inject constructor(
                 val locationB = locationRepository.getLocationEntity(bookingEntity.locationBId)
 
                 val summary = BookingSummaryUiModel(
-                    locationA = locationA?.toHomeUiModel(),
-                    locationB = locationB?.toHomeUiModel(),
+                    locationA = locationA?.toBookingSummaryLocationUiModel(),
+                    locationB = locationB?.toBookingSummaryLocationUiModel(),
                     price = bookingEntity.price
                 )
                 _uiState.update {
