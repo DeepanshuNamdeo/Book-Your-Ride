@@ -44,20 +44,20 @@ class HomeViewModel @Inject constructor(
 
     private val cameraPositionFlow = MutableStateFlow<LatLng?>(null)
 
-    private val locationA: StateFlow<HomeUiModel?> = _internalState
-        .flatMapLatest { state ->
-            state.locationA?.id?.let { locationRepository.getLocationFlow(it) } ?: MutableStateFlow(
-                null
-            )
+    // Using separate StateFlows for IDs to avoid circular dependency and crashes
+    private val locationAId = MutableStateFlow<Long?>(null)
+    private val locationBId = MutableStateFlow<Long?>(null)
+
+    private val locationA: StateFlow<HomeUiModel?> = locationAId
+        .flatMapLatest { id ->
+            id?.let { locationRepository.getLocationFlow(it) } ?: MutableStateFlow(null)
         }
         .map { entity -> entity?.toHomeUiModel() }
         .stateIn(viewModelScope, kotlinx.coroutines.flow.SharingStarted.WhileSubscribed(), null)
 
-    private val locationB: StateFlow<HomeUiModel?> = _internalState
-        .flatMapLatest { state ->
-            state.locationB?.id?.let { locationRepository.getLocationFlow(it) } ?: MutableStateFlow(
-                null
-            )
+    private val locationB: StateFlow<HomeUiModel?> = locationBId
+        .flatMapLatest { id ->
+            id?.let { locationRepository.getLocationFlow(it) } ?: MutableStateFlow(null)
         }
         .map { entity -> entity?.toHomeUiModel() }
         .stateIn(viewModelScope, kotlinx.coroutines.flow.SharingStarted.WhileSubscribed(), null)
@@ -67,13 +67,7 @@ class HomeViewModel @Inject constructor(
         locationA,
         locationB
     ) { internalState, locA, locB ->
-        HomeUiState(
-            startPosition = internalState.startPosition,
-            currentLatLng = internalState.currentLatLng,
-            isMyLocationEnabled = internalState.isMyLocationEnabled,
-            isLoading = internalState.isLoading,
-            stage = internalState.stage,
-            aqi = internalState.aqi,
+        internalState.copy(
             locationA = locA,
             locationB = locB,
         )
@@ -138,11 +132,10 @@ class HomeViewModel @Inject constructor(
                         currentLatLng,
                         _internalState.value.aqi
                     )
-                    val newLocation = locationRepository.getLocationFlow(newId).first()
+                    locationAId.value = newId
                     _internalState.update {
                         it.copy(
                             isLoading = false,
-                            locationA = newLocation?.toHomeUiModel(),
                             stage = SelectionStage.SelectingB
                         )
                     }
@@ -153,21 +146,20 @@ class HomeViewModel @Inject constructor(
                         currentLatLng,
                         _internalState.value.aqi
                     )
-                    val newLocation = locationRepository.getLocationFlow(newId).first()
+                    locationBId.value = newId
                     _internalState.update {
                         it.copy(
                             isLoading = false,
-                            locationB = newLocation?.toHomeUiModel(),
                             stage = SelectionStage.ReadyToBook
                         )
                     }
                 }
 
                 SelectionStage.ReadyToBook -> {
-                    val locationAId = _internalState.value.locationA?.id
-                    val locationBId = _internalState.value.locationB?.id
-                    if (locationAId != null && locationBId != null) {
-                        bookingRepository.book(fromId = locationAId, toId = locationBId).getOrNull()
+                    val locAId = locationAId.value
+                    val locBId = locationBId.value
+                    if (locAId != null && locBId != null) {
+                        bookingRepository.book(fromId = locAId, toId = locBId).getOrNull()
                             ?.let {
                                 _navigationEvent.emit(NavigationEvent.ToBookingSummaryScreen(it.toString()))
                             }
@@ -180,11 +172,14 @@ class HomeViewModel @Inject constructor(
 
     fun resetState() {
         _internalState.value = HomeUiState()
+        locationAId.value = null
+        locationBId.value = null
         fetchInitialLocation()
     }
 
     fun onLabelClicked(labelType: LabelType) {
-        val location = if (labelType == LabelType.A) uiState.value.locationA else uiState.value.locationB
+        val location =
+            if (labelType == LabelType.A) uiState.value.locationA else uiState.value.locationB
         if (location?.hasNickname == false) {
             location.let {
                 viewModelScope.launch {
