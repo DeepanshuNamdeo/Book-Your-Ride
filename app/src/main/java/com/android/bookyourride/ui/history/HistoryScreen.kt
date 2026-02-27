@@ -17,6 +17,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -24,7 +25,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -72,7 +72,11 @@ fun HistoryScreenContent(
                 title = { },
                 navigationIcon = {
                     IconButton(onClick = onHomeClick) {
-                        Icon(imageVector = Icons.Default.Home, contentDescription = "Home")
+                        Icon(
+                            imageVector = Icons.Default.Home,
+                            contentDescription = "Home",
+                            tint = MaterialTheme.colorScheme.onSurface
+                        )
                     }
                 }
             )
@@ -95,7 +99,7 @@ fun HistoryScreenContent(
                 ) {
                     Text(
                         text = stringResource(R.string.history_total_count),
-                        color = Color(0xFF7C7E80),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = AppTheme.dimens.fontSizeHeader,
                         fontFamily = pretendard,
                         fontWeight = FontWeight.Bold,
@@ -108,7 +112,7 @@ fun HistoryScreenContent(
                         fontSize = AppTheme.dimens.fontSizeTitleLarge,
                         fontWeight = FontWeight.Bold,
                         fontFamily = pretendard,
-                        color = Color.Black,
+                        color = MaterialTheme.colorScheme.onSurface,
                         lineHeight = AppTheme.dimens.lineHeightTitleLarge,
                         textAlign = TextAlign.Center
                     )
@@ -119,7 +123,7 @@ fun HistoryScreenContent(
                 ) {
                     Text(
                         text = stringResource(R.string.history_total_price),
-                        color = Color(0xFF7C7E80),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = AppTheme.dimens.fontSizeHeader,
                         fontFamily = pretendard,
                         fontWeight = FontWeight.Bold,
@@ -132,19 +136,25 @@ fun HistoryScreenContent(
                         fontSize = AppTheme.dimens.fontSizeTitleLarge,
                         fontWeight = FontWeight.Bold,
                         fontFamily = pretendard,
-                        color = Color.Black,
+                        color = MaterialTheme.colorScheme.onSurface,
                         lineHeight = AppTheme.dimens.lineHeightTitleLarge,
                         textAlign = TextAlign.Center
                     )
                 }
             }
-            HorizontalDivider(thickness = AppTheme.dimens.dividerThicknessLarge, color = Color(0xFFD9DDE0))
+            HorizontalDivider(
+                thickness = AppTheme.dimens.dividerThicknessLarge,
+                color = MaterialTheme.colorScheme.outlineVariant
+            )
             Spacer(modifier = Modifier.height(AppTheme.dimens.spacingSmall))
             LazyColumn {
                 itemsIndexed(uiState.bookings) { index, booking ->
                     HistoryListItem(booking = booking)
                     if (index < uiState.bookings.size - 1) {
-                        HorizontalDivider(thickness = AppTheme.dimens.dividerThicknessSmall, color = Color(0xFFD9DDE0))
+                        HorizontalDivider(
+                            thickness = AppTheme.dimens.dividerThicknessSmall,
+                            color = MaterialTheme.colorScheme.outlineVariant
+                        )
                     }
                 }
             }
@@ -166,7 +176,7 @@ fun HistoryListItem(booking: HistoryItemUiModel) {
                 fontSize = AppTheme.dimens.fontSizeHeader,
                 fontFamily = pretendard,
                 modifier = Modifier.padding(end = AppTheme.dimens.spacingMedium),
-                color = Color.Black,
+                color = MaterialTheme.colorScheme.onSurface,
                 lineHeight = AppTheme.dimens.lineHeightHeader
             )
             Text(
@@ -174,7 +184,7 @@ fun HistoryListItem(booking: HistoryItemUiModel) {
                 fontSize = AppTheme.dimens.fontSizeHeader,
                 fontFamily = pretendard,
                 fontWeight = FontWeight.Bold,
-                color = Color.Black,
+                color = MaterialTheme.colorScheme.onSurface,
                 lineHeight = AppTheme.dimens.lineHeightHeader
             )
         }
@@ -186,7 +196,7 @@ fun HistoryListItem(booking: HistoryItemUiModel) {
                 fontSize = AppTheme.dimens.fontSizeHeader,
                 fontFamily = pretendard,
                 modifier = Modifier.padding(end = AppTheme.dimens.spacingMedium),
-                color = Color.Black,
+                color = MaterialTheme.colorScheme.onSurface,
                 lineHeight = AppTheme.dimens.lineHeightHeader
             )
             Text(
@@ -194,7 +204,7 @@ fun HistoryListItem(booking: HistoryItemUiModel) {
                 fontSize = AppTheme.dimens.fontSizeHeader,
                 fontFamily = pretendard,
                 fontWeight = FontWeight.Bold,
-                color = Color.Black,
+                color = MaterialTheme.colorScheme.onSurface,
                 lineHeight = AppTheme.dimens.lineHeightHeader
             )
         }

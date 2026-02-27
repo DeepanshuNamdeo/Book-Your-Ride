@@ -10,18 +10,35 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
 private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
+    primary = RideYellow,
     secondary = PurpleGrey80,
-    tertiary = Pink80
+    tertiary = Pink80,
+    surfaceVariant = DarkGray,
+    onSurfaceVariant = LightGray,
+    outlineVariant = BorderGray
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
+    primary = RideYellow,
     secondary = PurpleGrey40,
-    tertiary = Pink40
+    tertiary = Pink40,
+    surfaceVariant = LightGray,
+    onSurfaceVariant = DarkGray,
+    outlineVariant = BorderGray,
+    onPrimary = Color.Black
+
+    /* Other default colors to override
+    background = Color(0xFFFFFBFE),
+    surface = Color(0xFFFFFBFE),
+    onSecondary = Color.White,
+    onTertiary = Color.White,
+    onBackground = Color(0xFF1C1B1F),
+    onSurface = Color(0xFF1C1B1F),
+    */
 )
 
 object AppTheme {
@@ -34,7 +51,7 @@ object AppTheme {
 @Composable
 fun BookYourRideTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    dynamicColor: Boolean = true,
+    dynamicColor: Boolean = false, // Disabled for brand consistency
     content: @Composable () -> Unit
 ) {
     val colorScheme = when {
@@ -47,7 +64,7 @@ fun BookYourRideTheme(
     }
 
     CompositionLocalProvider(
-        LocalAppDimensions provides AppDimensions()
+        LocalAppDimensions provides rememberAppDimensions()
     ) {
         MaterialTheme(
             colorScheme = colorScheme,

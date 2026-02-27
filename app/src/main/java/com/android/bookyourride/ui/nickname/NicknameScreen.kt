@@ -18,6 +18,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -107,7 +108,8 @@ fun NicknameScreenContent(
                     fontFamily = pretendard,
                     fontWeight = FontWeight.Bold,
                     lineHeight = AppTheme.dimens.lineHeightTitleLarge,
-                    fontSize = AppTheme.dimens.fontSizeTitleLarge
+                    fontSize = AppTheme.dimens.fontSizeTitleLarge,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(modifier = Modifier.width(AppTheme.dimens.spacingMedium))
                 Column(modifier = Modifier.fillMaxWidth()) {
@@ -116,7 +118,8 @@ fun NicknameScreenContent(
                         fontWeight = FontWeight.Bold,
                         fontSize = AppTheme.dimens.fontSizeTitleLarge,
                         lineHeight = AppTheme.dimens.lineHeightTitleLarge,
-                        fontFamily = pretendard
+                        fontFamily = pretendard,
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Spacer(modifier = Modifier.height(AppTheme.dimens.spacingSmall))
                     Row(
@@ -126,7 +129,7 @@ fun NicknameScreenContent(
                         Text(
                             modifier = Modifier.weight(0.5f),
                             text = stringResource(R.string.nickname_aqi_label),
-                            color = Color(0xFF67696A),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             fontWeight = FontWeight.Bold,
                             fontSize = AppTheme.dimens.fontSizeHeader,
                             lineHeight = AppTheme.dimens.lineHeightHeader,
@@ -135,7 +138,7 @@ fun NicknameScreenContent(
                         Text(
                             modifier = Modifier.weight(0.5f),
                             text = locationData.aqi?.toString() ?: stringResource(R.string.nickname_aqi_placeholder),
-                            color = Color.Black,
+                            color = MaterialTheme.colorScheme.onSurface,
                             fontWeight = FontWeight.Bold,
                             fontSize = AppTheme.dimens.fontSizeHeader,
                             lineHeight = AppTheme.dimens.lineHeightHeader,
@@ -166,18 +169,18 @@ fun NicknameScreenContent(
                         fontSize = AppTheme.dimens.fontSizeTitle,
                         lineHeight = AppTheme.dimens.lineHeightTitle,
                         fontFamily = pretendard,
-                        color = Color(0xFF67696A)
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 },
                 shape = RoundedCornerShape(AppTheme.dimens.cornerRadiusDefault),
                 colors = TextFieldDefaults.colors(
-                    focusedTextColor = Color.Black,
-                    unfocusedTextColor = Color.Black,
+                    focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                    unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
                     focusedContainerColor = Color.Transparent,
                     unfocusedContainerColor = Color.Transparent,
                     disabledContainerColor = Color.Transparent,
-                    focusedIndicatorColor = Color(0xFFD9DDE0),
-                    unfocusedIndicatorColor = Color(0xFFD9DDE0),
+                    focusedIndicatorColor = MaterialTheme.colorScheme.outlineVariant,
+                    unfocusedIndicatorColor = MaterialTheme.colorScheme.outlineVariant,
                 ),
                 singleLine = true
             )
@@ -190,11 +193,11 @@ fun NicknameScreenContent(
                     .fillMaxWidth()
                     .height(AppTheme.dimens.buttonHeightDefault),
                 shape = RoundedCornerShape(AppTheme.dimens.cornerRadiusDefault),
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFFC400))
+                colors = ButtonDefaults.buttonColors() // Uses primary (Yellow)
             ) {
                 Text(
                     text = stringResource(R.string.nickname_confirm_button),
-                    color = Color.Black,
+                    color = MaterialTheme.colorScheme.onPrimary,
                     fontFamily = pretendard,
                     fontWeight = FontWeight.Bold,
                     fontSize = AppTheme.dimens.fontSizeTitle

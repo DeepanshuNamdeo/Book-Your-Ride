@@ -21,6 +21,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -36,7 +37,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -150,7 +150,7 @@ fun HomeScreenContent(
                     ) {
                         Text(
                             text = stringResource(R.string.home_aqi_label),
-                            color = Color(0xFF67696A),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             fontFamily = pretendard,
                             fontWeight = FontWeight.Bold,
                             fontSize = AppTheme.dimens.fontSizeTitle,
@@ -160,7 +160,7 @@ fun HomeScreenContent(
                         Spacer(modifier = Modifier.width(AppTheme.dimens.spacingMedium))
                         Text(
                             text = uiState.aqi?.toString() ?: stringResource(R.string.home_aqi_placeholder),
-                            color = Color.Black,
+                            color = MaterialTheme.colorScheme.onSurface,
                             fontFamily = pretendard,
                             fontWeight = FontWeight.Bold,
                             fontSize = AppTheme.dimens.fontSizeTitle,
@@ -202,7 +202,7 @@ fun HomeScreenContent(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(Color.White)
+                    .background(MaterialTheme.colorScheme.surface)
                     .padding(AppTheme.dimens.spacingMedium)
             ) {
                 Row(
@@ -235,10 +235,10 @@ fun HomeScreenContent(
                             .height(AppTheme.dimens.buttonHeightLarge),
                         enabled = !uiState.isLoading,
                         shape = RoundedCornerShape(AppTheme.dimens.cornerRadiusDefault),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFFC400))
+                        colors = ButtonDefaults.buttonColors() // Uses primary (Yellow) and onPrimary (Black) automatically
                     ) {
                         if (uiState.isLoading) {
-                            CircularProgressIndicator(color = Color.Black)
+                            CircularProgressIndicator(color = MaterialTheme.colorScheme.onPrimary)
                         } else {
                             Text(
                                 text = when (uiState.stage) {
@@ -246,7 +246,7 @@ fun HomeScreenContent(
                                     SelectionStage.SelectingB -> stringResource(R.string.home_set_b)
                                     SelectionStage.ReadyToBook -> stringResource(R.string.home_book)
                                 },
-                                color = Color.Black,
+                                color = MaterialTheme.colorScheme.onPrimary,
                                 fontFamily = pretendard,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = AppTheme.dimens.fontSizeTitle,
@@ -268,7 +268,7 @@ private fun LocationLabel(label: String, text: String, onClick: () -> Unit) {
             .fillMaxWidth()
             .height(AppTheme.dimens.locationLabelHeight)
             .clip(RoundedCornerShape(AppTheme.dimens.cornerRadiusDefault))
-            .background(Color(0xFFF2F5F7))
+            .background(MaterialTheme.colorScheme.surfaceVariant)
             .clickable(onClick = onClick)
             .padding(horizontal = AppTheme.dimens.spacingSmall),
         verticalAlignment = Alignment.CenterVertically
@@ -279,6 +279,7 @@ private fun LocationLabel(label: String, text: String, onClick: () -> Unit) {
             fontWeight = FontWeight.Bold,
             fontSize = AppTheme.dimens.fontSizeTitle,
             lineHeight = AppTheme.dimens.lineHeightTitle,
+            color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center
         )
         Text(
@@ -287,6 +288,7 @@ private fun LocationLabel(label: String, text: String, onClick: () -> Unit) {
             fontWeight = FontWeight.Bold,
             fontSize = AppTheme.dimens.fontSizeTitle,
             lineHeight = AppTheme.dimens.lineHeightTitle,
+            color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Start
         )
     }
