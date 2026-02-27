@@ -1,70 +1,51 @@
 package com.android.bookyourride.ui.history
 
 import androidx.lifecycle.ViewModel
-import com.android.bookyourride.data.models.Booking
-import com.android.bookyourride.data.models.LocationPoint
+import androidx.lifecycle.viewModelScope
+import com.android.bookyourride.data.repository.booking.BookingRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import java.util.Calendar
 import javax.inject.Inject
 
-data class HistoryUiState(
-    val bookings: List<Booking> = emptyList(),
-    val totalCount: Int = 0,
-    val totalPrice: Int = 0
-)
-
 @HiltViewModel
-class HistoryViewModel @Inject constructor() : ViewModel() { // Will inject repository later
-
-    private val _uiState = MutableStateFlow(HistoryUiState())
-    val uiState: StateFlow<HistoryUiState> = _uiState.asStateFlow()
+class HistoryViewModel @Inject constructor(
+    private val bookingRepository: BookingRepository
+) : ViewModel() {
 
     init {
-        // Load mock data for now
-        val mockBookings = listOf(
-            Booking(
-                id = "1",
-                a = LocationPoint(37.5665, 126.9780, 50, "Seoul City Hall"),
-                b = LocationPoint(37.5512, 126.9882, 55, "Namsan Tower"),
-                price = 12000
-            ),
-            Booking(
-                id = "2",
-                a = LocationPoint(37.5796, 126.9770, 45, "Gyeongbokgung Palace"),
-                b = LocationPoint(37.5701, 126.9918, 48, "Changdeokgung Palace"),
-                price = 8000
-            ),
-            Booking(
-                id = "3",
-                a = LocationPoint(37.5665, 126.9780, 50, "Seoul City Hall"),
-                b = LocationPoint(37.5512, 126.9882, 55, "Namsan Tower"),
-                price = 12000
-            ),
-            Booking(
-                id = "4",
-                a = LocationPoint(37.5796, 126.9770, 45, "Gyeongbokgung Palace"),
-                b = LocationPoint(37.5701, 126.9918, 48, "Changdeokgung Palace"),
-                price = 8000
-            ),
-             Booking(
-                id = "5",
-                a = LocationPoint(37.5665, 126.9780, 50, "Seoul City Hall"),
-                b = LocationPoint(37.5512, 126.9882, 55, "Namsan Tower"),
-                price = 12000
-            ),
-            Booking(
-                id = "6",
-                a = LocationPoint(37.5796, 126.9770, 45, "Gyeongbokgung Palace"),
-                b = LocationPoint(37.5701, 126.9918, 48, "Changdeokgung Palace"),
-                price = 8000
-            )
-        )
-        _uiState.value = HistoryUiState(
-            bookings = mockBookings,
-            totalCount = mockBookings.size,
-            totalPrice = mockBookings.sumOf { it.price }
-        )
+        viewModelScope.launch {
+            val calendar = Calendar.getInstance()
+            val currentYear = calendar.get(Calendar.YEAR)
+            val currentMonth = calendar.get(Calendar.MONTH) + 1 // Calendar.MONTH is 0-indexed
+            bookingRepository.fetchHistory(currentYear, currentMonth)
+        }
     }
+
+    val uiState: StateFlow<HistoryUiState> = bookingRepository.getHistory()
+        .map { historyEntities ->
+            val historyItems = historyEntities.map { entity ->
+                HistoryItemUiModel(
+                    locationAName = entity.locationAName,
+                    locationBName = entity.locationBName,
+                    price = entity.price,
+                    timestamp = entity.timestamp
+                )
+            }
+            HistoryUiState(
+                bookings = historyItems,
+                totalCount = historyItems.size,
+                totalPrice = historyItems.sumOf { it.price },
+                isLoading = false
+            )
+        }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = HistoryUiState(isLoading = true)
+        )
 }

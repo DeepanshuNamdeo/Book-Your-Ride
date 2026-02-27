@@ -2,6 +2,8 @@ package com.android.bookyourride.di
 
 import com.android.bookyourride.data.repository.booking.BookingRepository
 import com.android.bookyourride.data.repository.booking.BookingRepositoryImpl
+import com.android.bookyourride.data.repository.history.HistoryRepository
+import com.android.bookyourride.data.repository.history.HistoryRepositoryImpl
 import com.android.bookyourride.data.repository.location.LocationRepository
 import com.android.bookyourride.data.repository.location.LocationRepositoryImpl
 import com.android.bookyourride.data.repository.weather.WeatherRepository
@@ -23,4 +25,7 @@ abstract class RepositoryModule {
 
     @Binds
     abstract fun bindWeatherRepository(impl: WeatherRepositoryImpl): WeatherRepository
+
+    @Binds
+    abstract fun bindHistoryRepository(impl: HistoryRepositoryImpl): HistoryRepository
 }

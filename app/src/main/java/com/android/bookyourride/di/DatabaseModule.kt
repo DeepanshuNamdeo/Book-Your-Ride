@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Room
 import com.android.bookyourride.data.local.AppDatabase
 import com.android.bookyourride.data.local.dao.BookingDao
+import com.android.bookyourride.data.local.dao.HistoryDao
 import com.android.bookyourride.data.local.dao.LocationDao
 import dagger.Module
 import dagger.Provides
@@ -36,5 +37,11 @@ object DatabaseModule {
     @Singleton
     fun provideBookingDao(appDatabase: AppDatabase): BookingDao {
         return appDatabase.bookingDao()
+    }
+
+    @Provides
+    @Singleton
+    fun provideHistoryDao(appDatabase: AppDatabase): HistoryDao {
+        return appDatabase.historyDao()
     }
 }
