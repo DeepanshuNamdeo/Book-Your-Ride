@@ -32,12 +32,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.android.bookyourride.R
+import com.android.bookyourride.ui.theme.AppTheme
 import com.android.bookyourride.ui.theme.BookYourRideTheme
 import com.android.bookyourride.ui.theme.pretendard
 
@@ -104,21 +103,25 @@ fun BookingSummaryScreenContent(
         LocationDetail(
             label = stringResource(R.string.summary_label_a),
             location = booking.bookingSummary?.locationA,
-            modifier = Modifier.padding(top = 16.dp, start = 16.dp, end = 16.dp)
+            modifier = Modifier.padding(
+                top = AppTheme.dimens.spacingMedium,
+                start = AppTheme.dimens.spacingMedium,
+                end = AppTheme.dimens.spacingMedium
+            )
         )
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(AppTheme.dimens.spacingMedium))
         HorizontalDivider()
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(AppTheme.dimens.spacingMedium))
         LocationDetail(
             label = stringResource(R.string.summary_label_b),
             location = booking.bookingSummary?.locationB,
-            modifier = Modifier.padding(horizontal = 16.dp)
+            modifier = Modifier.padding(horizontal = AppTheme.dimens.spacingMedium)
         )
         Spacer(modifier = Modifier.weight(1f))
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp),
+                .padding(horizontal = AppTheme.dimens.spacingMedium),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -126,23 +129,29 @@ fun BookingSummaryScreenContent(
                 text = stringResource(R.string.summary_price),
                 fontFamily = pretendard,
                 fontWeight = FontWeight.Bold,
-                fontSize = 20.sp
+                fontSize = AppTheme.dimens.fontSizeTitle,
+                lineHeight = AppTheme.dimens.lineHeightTitle
             )
             Text(
                 text = booking.bookingSummary?.price?.toString() ?: "0",
                 fontFamily = pretendard,
                 fontWeight = FontWeight.Bold,
-                fontSize = 20.sp
+                fontSize = AppTheme.dimens.fontSizeTitle,
+                lineHeight = AppTheme.dimens.lineHeightTitle
             )
         }
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(AppTheme.dimens.spacingMedium))
         Button(
             onClick = onHistoryClick,
             modifier = Modifier
-                .padding(start = 16.dp, end = 16.dp, bottom = 24.dp)
+                .padding(
+                    start = AppTheme.dimens.spacingMedium,
+                    end = AppTheme.dimens.spacingMedium,
+                    bottom = AppTheme.dimens.spacingLarge
+                )
                 .fillMaxWidth()
-                .height(56.dp),
-            shape = RoundedCornerShape(8.dp),
+                .height(AppTheme.dimens.buttonHeightDefault),
+            shape = RoundedCornerShape(AppTheme.dimens.cornerRadiusDefault),
             colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFFC400))
         ) {
             Text(
@@ -150,7 +159,8 @@ fun BookingSummaryScreenContent(
                 color = Color.Black,
                 fontFamily = pretendard,
                 fontWeight = FontWeight.Bold,
-                fontSize = 20.sp
+                fontSize = AppTheme.dimens.fontSizeTitle,
+                lineHeight = AppTheme.dimens.lineHeightTitle
             )
         }
     }
@@ -170,51 +180,52 @@ fun LocationDetail(
             text = label,
             fontFamily = pretendard,
             fontWeight = FontWeight.Bold,
-            fontSize = 24.sp
+            fontSize = AppTheme.dimens.fontSizeTitleLarge,
+            lineHeight = AppTheme.dimens.lineHeightTitleLarge
         )
-        Spacer(modifier = Modifier.width(16.dp))
+        Spacer(modifier = Modifier.width(AppTheme.dimens.spacingMedium))
         Column {
             Text(
                 text = location?.displayName ?: stringResource(R.string.summary_na),
                 fontWeight = FontWeight.Bold,
-                fontSize = 24.sp,
-                lineHeight = 32.sp
+                fontSize = AppTheme.dimens.fontSizeTitleLarge,
+                lineHeight = AppTheme.dimens.lineHeightTitleLarge
             )
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(AppTheme.dimens.spacingSmall))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = stringResource(R.string.summary_aqi),
                     color = Color(0xFF67696A),
                     fontWeight = FontWeight.Bold,
-                    fontSize = 18.sp,
-                    lineHeight = 24.sp
+                    fontSize = AppTheme.dimens.fontSizeHeader,
+                    lineHeight = AppTheme.dimens.lineHeightHeader
                 )
-                Spacer(modifier = Modifier.width(16.dp))
+                Spacer(modifier = Modifier.width(AppTheme.dimens.spacingMedium))
                 Text(
                     text = location?.aqi?.toString()
                         ?: stringResource(R.string.summary_aqi_placeholder),
                     color = Color.Black,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 18.sp,
-                    lineHeight = 24.sp
+                    fontSize = AppTheme.dimens.fontSizeHeader,
+                    lineHeight = AppTheme.dimens.lineHeightHeader
                 )
             }
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(AppTheme.dimens.spacingSmall))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = stringResource(R.string.summary_nickname),
                     color = Color(0xFF67696A),
                     fontWeight = FontWeight.Bold,
-                    fontSize = 18.sp,
-                    lineHeight = 24.sp
+                    fontSize = AppTheme.dimens.fontSizeHeader,
+                    lineHeight = AppTheme.dimens.lineHeightHeader
                 )
-                Spacer(modifier = Modifier.width(16.dp))
+                Spacer(modifier = Modifier.width(AppTheme.dimens.spacingMedium))
                 Text(
                     text = location?.nickname ?: stringResource(R.string.summary_na),
                     color = Color.Black,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 18.sp,
-                    lineHeight = 24.sp
+                    fontSize = AppTheme.dimens.fontSizeHeader,
+                    lineHeight = AppTheme.dimens.lineHeightHeader
                 )
             }
         }

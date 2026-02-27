@@ -42,12 +42,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.android.bookyourride.R
 import com.android.bookyourride.navigation.NavigationEvent
+import com.android.bookyourride.ui.theme.AppTheme
 import com.android.bookyourride.ui.theme.BookYourRideTheme
 import com.android.bookyourride.ui.theme.pretendard
 import com.google.android.gms.maps.CameraUpdateFactory
@@ -147,25 +146,25 @@ fun HomeScreenContent(
                 actions = {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.padding(end = 16.dp)
+                        modifier = Modifier.padding(end = AppTheme.dimens.spacingMedium)
                     ) {
                         Text(
                             text = stringResource(R.string.home_aqi_label),
                             color = Color(0xFF67696A),
                             fontFamily = pretendard,
                             fontWeight = FontWeight.Bold,
-                            fontSize = 20.sp,
-                            lineHeight = 28.sp,
+                            fontSize = AppTheme.dimens.fontSizeTitle,
+                            lineHeight = AppTheme.dimens.lineHeightTitle,
                             textAlign = TextAlign.Center
                         )
-                        Spacer(modifier = Modifier.width(16.dp))
+                        Spacer(modifier = Modifier.width(AppTheme.dimens.spacingMedium))
                         Text(
                             text = uiState.aqi?.toString() ?: stringResource(R.string.home_aqi_placeholder),
                             color = Color.Black,
                             fontFamily = pretendard,
                             fontWeight = FontWeight.Bold,
-                            fontSize = 20.sp,
-                            lineHeight = 28.sp,
+                            fontSize = AppTheme.dimens.fontSizeTitle,
+                            lineHeight = AppTheme.dimens.lineHeightTitle,
                             textAlign = TextAlign.Center
                         )
                     }
@@ -204,7 +203,7 @@ fun HomeScreenContent(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(Color.White)
-                    .padding(16.dp)
+                    .padding(AppTheme.dimens.spacingMedium)
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -218,7 +217,7 @@ fun HomeScreenContent(
                         ) {
                             onLabelClicked(LabelType.A)
                         }
-                        Spacer(modifier = Modifier.height(8.dp))
+                        Spacer(modifier = Modifier.height(AppTheme.dimens.spacingSmall))
                         LocationLabel(
                             label = stringResource(R.string.home_label_b),
                             text = uiState.locationB?.displayName ?: stringResource(R.string.home_destination_placeholder)
@@ -227,15 +226,15 @@ fun HomeScreenContent(
                         }
                     }
 
-                    Spacer(modifier = Modifier.width(16.dp))
+                    Spacer(modifier = Modifier.width(AppTheme.dimens.spacingMedium))
 
                     Button(
                         onClick = { onButtonClicked() },
                         modifier = Modifier
-                            .width(96.dp)
-                            .height(136.dp), // Match the height of two labels + spacer
+                            .width(AppTheme.dimens.buttonWidthSmall)
+                            .height(AppTheme.dimens.buttonHeightLarge),
                         enabled = !uiState.isLoading,
-                        shape = RoundedCornerShape(8.dp),
+                        shape = RoundedCornerShape(AppTheme.dimens.cornerRadiusDefault),
                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFFC400))
                     ) {
                         if (uiState.isLoading) {
@@ -250,8 +249,8 @@ fun HomeScreenContent(
                                 color = Color.Black,
                                 fontFamily = pretendard,
                                 fontWeight = FontWeight.Bold,
-                                fontSize = 20.sp,
-                                lineHeight = 28.sp,
+                                fontSize = AppTheme.dimens.fontSizeTitle,
+                                lineHeight = AppTheme.dimens.lineHeightTitle,
                                 textAlign = TextAlign.Center
                             )
                         }
@@ -267,27 +266,27 @@ private fun LocationLabel(label: String, text: String, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(64.dp)
-            .clip(RoundedCornerShape(8.dp))
+            .height(AppTheme.dimens.locationLabelHeight)
+            .clip(RoundedCornerShape(AppTheme.dimens.cornerRadiusDefault))
             .background(Color(0xFFF2F5F7))
             .clickable(onClick = onClick)
-            .padding(horizontal = 8.dp),
+            .padding(horizontal = AppTheme.dimens.spacingSmall),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
             text = stringResource(R.string.home_label_format, label),
             fontFamily = pretendard,
             fontWeight = FontWeight.Bold,
-            fontSize = 20.sp,
-            lineHeight = 28.sp,
+            fontSize = AppTheme.dimens.fontSizeTitle,
+            lineHeight = AppTheme.dimens.lineHeightTitle,
             textAlign = TextAlign.Center
         )
         Text(
             text = text,
             fontFamily = pretendard,
             fontWeight = FontWeight.Bold,
-            fontSize = 20.sp,
-            lineHeight = 28.sp,
+            fontSize = AppTheme.dimens.fontSizeTitle,
+            lineHeight = AppTheme.dimens.lineHeightTitle,
             textAlign = TextAlign.Start
         )
     }

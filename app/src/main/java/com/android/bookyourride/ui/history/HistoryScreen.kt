@@ -29,12 +29,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.android.bookyourride.R
+import com.android.bookyourride.ui.theme.AppTheme
 import com.android.bookyourride.ui.theme.BookYourRideTheme
 import com.android.bookyourride.ui.theme.pretendard
 
@@ -87,32 +86,30 @@ fun HistoryScreenContent(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                    .padding(horizontal = AppTheme.dimens.spacingMedium, vertical = AppTheme.dimens.spacingSmall),
                 horizontalArrangement = Arrangement.SpaceAround
             ) {
                 Column(
-                    modifier = Modifier
-                        .weight(0.5f)
-                        .padding(bottom = 16.dp),
+                    modifier = Modifier.weight(0.5f).padding(bottom = AppTheme.dimens.spacingMedium),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(
                         text = stringResource(R.string.history_total_count),
                         color = Color(0xFF7C7E80),
-                        fontSize = 18.sp,
+                        fontSize = AppTheme.dimens.fontSizeHeader,
                         fontFamily = pretendard,
                         fontWeight = FontWeight.Bold,
-                        lineHeight = 24.sp,
+                        lineHeight = AppTheme.dimens.lineHeightHeader,
                         textAlign = TextAlign.Center
                     )
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(AppTheme.dimens.spacingSmall))
                     Text(
                         text = uiState.totalCount.toString(),
-                        fontSize = 24.sp,
+                        fontSize = AppTheme.dimens.fontSizeTitleLarge,
                         fontWeight = FontWeight.Bold,
                         fontFamily = pretendard,
                         color = Color.Black,
-                        lineHeight = 32.sp,
+                        lineHeight = AppTheme.dimens.lineHeightTitleLarge,
                         textAlign = TextAlign.Center
                     )
                 }
@@ -123,36 +120,33 @@ fun HistoryScreenContent(
                     Text(
                         text = stringResource(R.string.history_total_price),
                         color = Color(0xFF7C7E80),
-                        fontSize = 18.sp,
+                        fontSize = AppTheme.dimens.fontSizeHeader,
                         fontFamily = pretendard,
                         fontWeight = FontWeight.Bold,
-                        lineHeight = 24.sp,
+                        lineHeight = AppTheme.dimens.lineHeightHeader,
                         textAlign = TextAlign.Center
                     )
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(AppTheme.dimens.spacingSmall))
                     Text(
                         text = uiState.totalPrice.toString(),
-                        fontSize = 24.sp,
+                        fontSize = AppTheme.dimens.fontSizeTitleLarge,
                         fontWeight = FontWeight.Bold,
                         fontFamily = pretendard,
                         color = Color.Black,
-                        lineHeight = 32.sp,
+                        lineHeight = AppTheme.dimens.lineHeightTitleLarge,
                         textAlign = TextAlign.Center
                     )
                 }
             }
-            HorizontalDivider(thickness = 8.dp, color = Color(0xFFD9DDE0))
-            Spacer(modifier = Modifier.height(8.dp))
+            HorizontalDivider(thickness = AppTheme.dimens.dividerThicknessLarge, color = Color(0xFFD9DDE0))
+            Spacer(modifier = Modifier.height(AppTheme.dimens.spacingSmall))
             LazyColumn {
-                itemsIndexed(
-                    items = uiState.bookings,
-                    itemContent = { index: Int, item: HistoryItemUiModel ->
-                        HistoryListItem(booking = item)
-                        if (index < uiState.bookings.size - 1) {
-                            HorizontalDivider(thickness = 1.dp, color = Color(0xFFD9DDE0))
-                        }
+                itemsIndexed(uiState.bookings) { index, booking ->
+                    HistoryListItem(booking = booking)
+                    if (index < uiState.bookings.size - 1) {
+                        HorizontalDivider(thickness = AppTheme.dimens.dividerThicknessSmall, color = Color(0xFFD9DDE0))
                     }
-                )
+                }
             }
         }
     }
@@ -163,45 +157,45 @@ fun HistoryListItem(booking: HistoryItemUiModel) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(16.dp)
+            .padding(AppTheme.dimens.spacingMedium)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 text = stringResource(R.string.history_label_a),
                 fontWeight = FontWeight.Bold,
-                fontSize = 18.sp,
+                fontSize = AppTheme.dimens.fontSizeHeader,
                 fontFamily = pretendard,
-                modifier = Modifier.padding(end = 16.dp),
+                modifier = Modifier.padding(end = AppTheme.dimens.spacingMedium),
                 color = Color.Black,
-                lineHeight = 24.sp
+                lineHeight = AppTheme.dimens.lineHeightHeader
             )
             Text(
                 text = booking.locationAName,
-                fontSize = 18.sp,
+                fontSize = AppTheme.dimens.fontSizeHeader,
                 fontFamily = pretendard,
                 fontWeight = FontWeight.Bold,
                 color = Color.Black,
-                lineHeight = 24.sp
+                lineHeight = AppTheme.dimens.lineHeightHeader
             )
         }
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(AppTheme.dimens.spacingMedium))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 text = stringResource(R.string.history_label_b),
                 fontWeight = FontWeight.Bold,
-                fontSize = 18.sp,
+                fontSize = AppTheme.dimens.fontSizeHeader,
                 fontFamily = pretendard,
-                modifier = Modifier.padding(end = 16.dp),
+                modifier = Modifier.padding(end = AppTheme.dimens.spacingMedium),
                 color = Color.Black,
-                lineHeight = 24.sp
+                lineHeight = AppTheme.dimens.lineHeightHeader
             )
             Text(
                 text = booking.locationBName,
-                fontSize = 18.sp,
+                fontSize = AppTheme.dimens.fontSizeHeader,
                 fontFamily = pretendard,
                 fontWeight = FontWeight.Bold,
                 color = Color.Black,
-                lineHeight = 24.sp
+                lineHeight = AppTheme.dimens.lineHeightHeader
             )
         }
     }

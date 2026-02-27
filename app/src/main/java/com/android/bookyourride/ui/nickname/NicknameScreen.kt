@@ -35,13 +35,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.android.bookyourride.R
 import com.android.bookyourride.ui.home.LabelType
+import com.android.bookyourride.ui.theme.AppTheme
 import com.android.bookyourride.ui.theme.BookYourRideTheme
 import com.android.bookyourride.ui.theme.pretendard
 
@@ -97,7 +96,7 @@ fun NicknameScreenContent(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
-                .padding(16.dp)
+                .padding(AppTheme.dimens.spacingMedium)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -107,19 +106,19 @@ fun NicknameScreenContent(
                     text = stringResource(if (labelType == LabelType.A) R.string.nickname_label_a else R.string.nickname_label_b),
                     fontFamily = pretendard,
                     fontWeight = FontWeight.Bold,
-                    lineHeight = 32.sp,
-                    fontSize = 24.sp
+                    lineHeight = AppTheme.dimens.lineHeightTitleLarge,
+                    fontSize = AppTheme.dimens.fontSizeTitleLarge
                 )
-                Spacer(modifier = Modifier.width(16.dp))
+                Spacer(modifier = Modifier.width(AppTheme.dimens.spacingMedium))
                 Column(modifier = Modifier.fillMaxWidth()) {
                     Text(
                         text = locationData.displayName,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 24.sp,
-                        lineHeight = 32.sp,
+                        fontSize = AppTheme.dimens.fontSizeTitleLarge,
+                        lineHeight = AppTheme.dimens.lineHeightTitleLarge,
                         fontFamily = pretendard
                     )
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(AppTheme.dimens.spacingSmall))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
@@ -129,8 +128,8 @@ fun NicknameScreenContent(
                             text = stringResource(R.string.nickname_aqi_label),
                             color = Color(0xFF67696A),
                             fontWeight = FontWeight.Bold,
-                            fontSize = 18.sp,
-                            lineHeight = 24.sp,
+                            fontSize = AppTheme.dimens.fontSizeHeader,
+                            lineHeight = AppTheme.dimens.lineHeightHeader,
                             fontFamily = pretendard
                         )
                         Text(
@@ -138,8 +137,8 @@ fun NicknameScreenContent(
                             text = locationData.aqi?.toString() ?: stringResource(R.string.nickname_aqi_placeholder),
                             color = Color.Black,
                             fontWeight = FontWeight.Bold,
-                            fontSize = 18.sp,
-                            lineHeight = 24.sp,
+                            fontSize = AppTheme.dimens.fontSizeHeader,
+                            lineHeight = AppTheme.dimens.lineHeightHeader,
                             fontFamily = pretendard
                         )
                     }
@@ -153,24 +152,24 @@ fun NicknameScreenContent(
                 onValueChange = { nickname = it },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(64.dp),
+                    .height(AppTheme.dimens.locationLabelHeight),
                 textStyle = TextStyle(
                     fontFamily = pretendard,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 20.sp,
-                    lineHeight = 28.sp
+                    fontSize = AppTheme.dimens.fontSizeTitle,
+                    lineHeight = AppTheme.dimens.lineHeightTitle
                 ),
                 placeholder = {
                     Text(
                         text = stringResource(R.string.nickname_text_field_placeholder),
                         fontWeight = FontWeight.Bold,
-                        fontSize = 20.sp,
-                        lineHeight = 28.sp,
+                        fontSize = AppTheme.dimens.fontSizeTitle,
+                        lineHeight = AppTheme.dimens.lineHeightTitle,
                         fontFamily = pretendard,
                         color = Color(0xFF67696A)
                     )
                 },
-                shape = RoundedCornerShape(8.dp),
+                shape = RoundedCornerShape(AppTheme.dimens.cornerRadiusDefault),
                 colors = TextFieldDefaults.colors(
                     focusedTextColor = Color.Black,
                     unfocusedTextColor = Color.Black,
@@ -183,14 +182,14 @@ fun NicknameScreenContent(
                 singleLine = true
             )
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(AppTheme.dimens.spacingMedium))
 
             Button(
                 onClick = { onConfirm(nickname) },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(56.dp),
-                shape = RoundedCornerShape(8.dp),
+                    .height(AppTheme.dimens.buttonHeightDefault),
+                shape = RoundedCornerShape(AppTheme.dimens.cornerRadiusDefault),
                 colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFFC400))
             ) {
                 Text(
@@ -198,7 +197,7 @@ fun NicknameScreenContent(
                     color = Color.Black,
                     fontFamily = pretendard,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 20.sp
+                    fontSize = AppTheme.dimens.fontSizeTitle
                 )
             }
         }
